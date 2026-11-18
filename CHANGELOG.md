@@ -79,6 +79,7 @@ Bugfixes
 * Security: inline object attributes are unserialized with `allowed_classes` disabled (PHP 7.0+), preventing PHP object injection
 * Security: the internal object marker can no longer be forged from text set in a core font or from `<tts>`, `<ttz>` and `<tta>` content
 * Security: stream wrappers are checked again after path resolution, closing a `phar://` blacklist bypass
+* Fixed an empty absolutely positioned block with a border taking tens of seconds to auto-size and rendering shrunk to nothing (#2137)
 
 mPDF 8.2.x
 ===========================
