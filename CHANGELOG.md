@@ -79,6 +79,7 @@ Bugfixes
 * Security: inline object attributes are unserialized with `allowed_classes` disabled (PHP 7.0+), preventing PHP object injection
 * Security: the internal object marker can no longer be forged from text set in a core font or from `<tts>`, `<ttz>` and `<tta>` content
 * Security: stream wrappers are checked again after path resolution, closing a `phar://` blacklist bypass
+* Fixed `http:`, `https:`, `ftp:`, `ftps:`, `mailto:`, `tel:` and `sms:` links without a dot, such as `tel:0123456789` or `http://localhost`, being turned into internal links (#2115)
 
 mPDF 8.2.x
 ===========================
