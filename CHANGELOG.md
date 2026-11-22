@@ -22,6 +22,7 @@ Bugfixes
 * Fixed page number placeholders not replaced in body text using subset (SIP/SMP) fonts (#2192)
 * Added explicit `/Resources` to SVG/WMF Form XObjects, required for valid PDF/A-2 and PDF/A-3 output
 * Fixed text consisting only of `0` being rendered on a different baseline (#2254)
+* Fixed truncation of single quoted attribute values containing double quotes (#2008)
 
 mPDF 8.2.x
 ===========================
