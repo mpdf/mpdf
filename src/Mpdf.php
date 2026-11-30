@@ -4821,7 +4821,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 			$this->pageoutput[$this->page]['FillColor'] = $this->FillColor;
 		}
 
-		if ($lineBox && isset($lineBox['boxtop']) && $txt) { // i.e. always from WriteFlowingBlock/finishFlowingBlock (but not objects -
+		if ($lineBox && isset($lineBox['boxtop']) && (string) $txt !== '') { // i.e. always from WriteFlowingBlock/finishFlowingBlock (but not objects -
 			// which only have $lineBox['top'] set)
 			$boxtop = $this->y + $lineBox['boxtop'];
 			$boxbottom = $this->y + $lineBox['boxbottom'];

@@ -21,6 +21,7 @@ Bugfixes
 * Fixed `backupSIPFont` not being used for Plane 2 characters while the font cache is empty (#2236)
 * Fixed page number placeholders not replaced in body text using subset (SIP/SMP) fonts (#2192)
 * Added explicit `/Resources` to SVG/WMF Form XObjects, required for valid PDF/A-2 and PDF/A-3 output
+* Fixed text consisting only of `0` being rendered on a different baseline (#2254)
 
 mPDF 8.2.x
 ===========================
