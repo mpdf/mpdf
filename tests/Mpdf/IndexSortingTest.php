@@ -31,4 +31,27 @@ class IndexSortingTest extends BaseMpdfTest
 		$this->assertSame(['Apple', 'mango', 'zebra', 'émile'], array_column($this->mpdf->Reference, 't'));
 	}
 
+	/**
+	 * @requires extension intl
+	 * @dataProvider collatorLocaleProvider
+	 */
+	public function testIndexEntriesAreSortedWithCollator($locale, $expected)
+	{
+		$this->mpdf->WriteHTML(
+			'<p>zebra<indexentry content="zebra" /></p><p>ärlig<indexentry content="ärlig" /></p>'
+			. '<p>Apple<indexentry content="Apple" /></p><pagebreak /><indexinsert collation="' . $locale . '" />'
+		);
+
+		$this->assertSame($expected, array_column($this->mpdf->Reference, 't'));
+	}
+
+	public function collatorLocaleProvider()
+	{
+		return [
+			['de_DE', ['Apple', 'ärlig', 'zebra']],
+			['de_DE.UTF-8', ['Apple', 'ärlig', 'zebra']],
+			['sv_SE.UTF-8', ['Apple', 'zebra', 'ärlig']],
+		];
+	}
+
 }
