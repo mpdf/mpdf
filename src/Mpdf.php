@@ -24141,18 +24141,31 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 
 		// Alphabetic sort of the references
 		$originalLocale = setlocale(LC_COLLATE, 0);
-		if ($indexCollationLocale) {
-			setlocale(LC_COLLATE, $indexCollationLocale);
+		$locale = $indexCollationLocale ?: $originalLocale;
+
+		if (in_array(strtok($locale, '.@'), ['C', 'POSIX'], true)) {
+			$compare = function ($a, $b) {
+				return strcmp(strtolower($a), strtolower($b));
+			};
+		} elseif (class_exists('Collator')) {
+			$collator = new \Collator($locale);
+			// strtolower() is locale-aware on PHP < 8.0 and can break UTF-8 sequences
+			$compare = function ($a, $b) use ($collator) {
+				return (int) $collator->compare(mb_strtolower($a, 'UTF-8'), mb_strtolower($b, 'UTF-8'));
+			};
+		} else {
+			setlocale(LC_COLLATE, $locale);
+			$compare = function ($a, $b) {
+				// deprecated since PHP 8.6, only reached without ext-intl
+				return @strcoll(strtolower($a), strtolower($b));
+			};
 		}
 
-		usort($this->Reference, function ($a, $b) {
-			// strcoll() is deprecated since PHP 8.6, Collator::compare() would not follow the LC_COLLATE locale set above
-			return @strcoll(strtolower($a['uf']), strtolower($b['uf']));
+		usort($this->Reference, function ($a, $b) use ($compare) {
+			return $compare($a['uf'], $b['uf']);
 		});
 
-		if ($indexCollationLocale) {
-			setlocale(LC_COLLATE, $originalLocale);
-		}
+		setlocale(LC_COLLATE, $originalLocale);
 
 		$html = '<div class="mpdf_index_main">';
 
