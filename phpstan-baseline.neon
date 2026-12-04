@@ -979,12 +979,6 @@ parameters:
 			path: src/OtlDump.php
 
 		-
-			message: '#^Variable \$arr might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: src/OtlDump.php
-
-		-
 			message: '#^Variable \$backtrackGlyphs might not be defined\.$#'
 			identifier: variable.undefined
 			count: 4
@@ -1045,27 +1039,9 @@ parameters:
 			path: src/TTFontFile.php
 
 		-
-			message: '#^Variable \$arr might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: src/TTFontFile.php
-
-		-
 			message: '#^Variable \$backtrackGlyphs might not be defined\.$#'
 			identifier: variable.undefined
 			count: 6
-			path: src/TTFontFile.php
-
-		-
-			message: '#^Variable \$format might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: src/TTFontFile.php
-
-		-
-			message: '#^Variable \$glyphData might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
 			path: src/TTFontFile.php
 
 		-
