@@ -361,7 +361,7 @@ class NormalizeProperties
 			$this->properties['BORDER-LEFT-WIDTH'] = $e['L'];
 
 		} elseif ($key === 'BORDER-COLOR') {
-			$e = $this->expandShorthandProperty($value);
+			$e = $this->expandShorthandProperty($this->removeSpacesInParentheses($value));
 			if (empty($e)) {
 				return;
 			}
@@ -668,11 +668,7 @@ class NormalizeProperties
 	 */
 	protected function normalizeBorderString($bd)
 	{
-		preg_match_all("/\((.*?)\)/", $bd, $m);
-		foreach ($m[1] as $i => $value) {
-			$sub = str_replace(' ', '', $m[1][$i]);
-			$bd = str_replace($m[1][$i], $sub, $bd);
-		}
+		$bd = $this->removeSpacesInParentheses($bd);
 
 		$prop = preg_split('/\s+/', trim($bd));
 		if (count($prop) > 3) {
@@ -687,6 +683,22 @@ class NormalizeProperties
 		$s = strtolower($s);
 
 		return $w . ' ' . $s . ' ' . $c;
+	}
+
+	/**
+	 * Remove spaces inside parentheses, e.g. "rgb(0, 0, 0)" becomes "rgb(0,0,0)".
+	 *
+	 * @param string $value
+	 * @return string
+	 */
+	protected function removeSpacesInParentheses($value)
+	{
+		preg_match_all("/\((.*?)\)/", $value, $m);
+		foreach ($m[1] as $i => $inner) {
+			$value = str_replace($inner, str_replace(' ', '', $inner), $value);
+		}
+
+		return $value;
 	}
 
 	/**
