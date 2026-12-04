@@ -27,6 +27,7 @@ Bugfixes
 * Fixed font tables longer than 8192 bytes being cut short when the font is read through a stream that returns partial reads (stream wrappers, `phar://`): truncated OTL data broke mark positioning and raised "Uninitialized string offset" warnings in `Otl::read_ushort()`
 * Index entries are sorted with `Collator` when `ext-intl` is available, avoiding `strcoll()` deprecated in PHP 8.6 (#2245)
 * Fixed undefined array key warning in `Tag\Br` when `<br>` is inside a later `dir`/`unicode-bidi` inline (#2240)
+* Fixed Adobe Acrobat page error with SVG/WMF Form XObjects: their resource dictionary no longer contains the Form XObjects themselves
 
 mPDF 8.2.x
 ===========================
