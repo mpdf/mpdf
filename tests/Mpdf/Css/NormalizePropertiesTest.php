@@ -203,6 +203,28 @@ class NormalizePropertiesTest extends \Yoast\PHPUnitPolyfills\TestCases\TestCase
 	}
 
 	/**
+	 * @dataProvider providerBorderColorShorthand
+	 */
+	public function testBorderColorShorthandWithColorFunctions($input, $expected)
+	{
+		$result = $this->normalizeProperties->normalize(['BORDER-COLOR' => $input]);
+		$this->assertSame($expected['T'], $result['BORDER-TOP-COLOR']);
+		$this->assertSame($expected['R'], $result['BORDER-RIGHT-COLOR']);
+		$this->assertSame($expected['B'], $result['BORDER-BOTTOM-COLOR']);
+		$this->assertSame($expected['L'], $result['BORDER-LEFT-COLOR']);
+	}
+
+	public function providerBorderColorShorthand()
+	{
+		return [
+			['hsl(0, 0%, 0%)', ['T' => 'hsl(0,0%,0%)', 'R' => 'hsl(0,0%,0%)', 'B' => 'hsl(0,0%,0%)', 'L' => 'hsl(0,0%,0%)']],
+			['rgba(0, 0, 0, 0.5)', ['T' => 'rgba(0,0,0,0.5)', 'R' => 'rgba(0,0,0,0.5)', 'B' => 'rgba(0,0,0,0.5)', 'L' => 'rgba(0,0,0,0.5)']],
+			['rgb(255, 0, 0) #00ff00', ['T' => 'rgb(255,0,0)', 'R' => '#00ff00', 'B' => 'rgb(255,0,0)', 'L' => '#00ff00']],
+			["red\t\nrgb(0,\n\t255, 0)\nblue\thsl(0, 0%, 50%)", ['T' => 'red', 'R' => 'rgb(0,255,0)', 'B' => 'blue', 'L' => 'hsl(0,0%,50%)']],
+		];
+	}
+
+	/**
 	 * @dataProvider providerBorderString
 	 */
 	public function testBorderStringNormalization($input, $expected)
