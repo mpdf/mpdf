@@ -220,7 +220,7 @@ class NormalizePropertiesTest extends \Yoast\PHPUnitPolyfills\TestCases\TestCase
 			['hsl(0, 0%, 0%)', ['T' => 'hsl(0,0%,0%)', 'R' => 'hsl(0,0%,0%)', 'B' => 'hsl(0,0%,0%)', 'L' => 'hsl(0,0%,0%)']],
 			['rgba(0, 0, 0, 0.5)', ['T' => 'rgba(0,0,0,0.5)', 'R' => 'rgba(0,0,0,0.5)', 'B' => 'rgba(0,0,0,0.5)', 'L' => 'rgba(0,0,0,0.5)']],
 			['rgb(255, 0, 0) #00ff00', ['T' => 'rgb(255,0,0)', 'R' => '#00ff00', 'B' => 'rgb(255,0,0)', 'L' => '#00ff00']],
-			['red rgb(0, 255, 0) blue hsl(0, 0%, 50%)', ['T' => 'red', 'R' => 'rgb(0,255,0)', 'B' => 'blue', 'L' => 'hsl(0,0%,50%)']],
+			["red\t\nrgb(0,\n\t255, 0)\nblue\thsl(0, 0%, 50%)", ['T' => 'red', 'R' => 'rgb(0,255,0)', 'B' => 'blue', 'L' => 'hsl(0,0%,50%)']],
 		];
 	}
 
