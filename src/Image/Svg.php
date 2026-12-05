@@ -1555,6 +1555,97 @@ class Svg
 		return [$prestyle, $poststyle];
 	}
 
+	/**
+	 * Elliptical-arc arguments. Each segment is rx, ry, rotation, two single-character
+	 * flags, then x and y. "0110 5" is flags 0 and 1 followed by coordinates 10 and 5.
+	 * A segment is appended only after all seven values have been parsed.
+	 *
+	 * @param string $arguments
+	 * @return string[]
+	 */
+	private function parseSvgArcArguments($arguments)
+	{
+		$numbers = [];
+		$offset = 0;
+		$length = strlen($arguments);
+
+		while ($offset < $length) {
+			$offset = $this->skipSvgSeparators($arguments, $offset);
+			if ($offset >= $length) {
+				break;
+			}
+
+			$segment = [];
+
+			for ($i = 0; $i < 3; $i++) {
+				if ($i > 0) {
+					$offset = $this->skipSvgSeparators($arguments, $offset);
+				}
+				list($number, $offset) = $this->readSvgNumber($arguments, $offset);
+				if ($number === null) {
+					return $numbers;
+				}
+				$segment[] = $number;
+			}
+
+			for ($i = 0; $i < 2; $i++) {
+				$offset = $this->skipSvgSeparators($arguments, $offset);
+				if ($offset >= $length || ($arguments[$offset] !== '0' && $arguments[$offset] !== '1')) {
+					return $numbers;
+				}
+				$segment[] = $arguments[$offset];
+				$offset++;
+			}
+
+			for ($i = 0; $i < 2; $i++) {
+				$offset = $this->skipSvgSeparators($arguments, $offset);
+				list($number, $offset) = $this->readSvgNumber($arguments, $offset);
+				if ($number === null) {
+					return $numbers;
+				}
+				$segment[] = $number;
+			}
+
+			if (count($segment) === 7) {
+				foreach ($segment as $number) {
+					$numbers[] = $number;
+				}
+			}
+		}
+
+		return $numbers;
+	}
+
+	private function skipSvgSeparators($arguments, $offset)
+	{
+		$length = strlen($arguments);
+
+		while ($offset < $length) {
+			$ch = $arguments[$offset];
+			if ($ch === ',' || $ch === ' ' || $ch === "\t" || $ch === "\n" || $ch === "\r" || $ch === "\f") {
+				$offset++;
+				continue;
+			}
+			break;
+		}
+
+		return $offset;
+	}
+
+	private function readSvgNumber($arguments, $offset)
+	{
+		if ($offset >= strlen($arguments)) {
+			return [null, $offset];
+		}
+
+		$pattern = '/^([-+]?(?:(?:\d+\.\d+)|(?:\d+)|(?:\.\d+))(?:[eE][-+]?\d+)?)/';
+		if (!preg_match($pattern, substr($arguments, $offset), $match)) {
+			return [null, $offset];
+		}
+
+		return [$match[1], $offset + strlen($match[0])];
+	}
+
 	//	fonction retracant les <path />
 	function svgPath($command, $arguments)
 	{
@@ -1570,8 +1661,12 @@ class Svg
 
 		// taken from https://github.com/PhenX/php-svg-lib/blob/master/src/Svg/Tag/Path.php#L47
 		// Handle args like: a5.38022,5.38022,0,0,1-2.4207.72246,4.50524,4.50524,0,0,1-3.12681-1.33942,9.67442,9.67442,0,0,1-2.38273-3.016,1.87506,1.87506,0,0,1,.34979-2.43562
-		preg_match_all('/([-+]?((\d+\.\d+)|((\d+)|(\.\d+)))(?:e[-+]?\d+)?)/i', $arguments, $a, PREG_PATTERN_ORDER);
-		$a = $a[0];
+		if (strtolower($command) == 'a') {
+			$a = $this->parseSvgArcArguments($arguments);
+		} else {
+			preg_match_all('/([-+]?((\d+\.\d+)|((\d+)|(\.\d+)))(?:e[-+]?\d+)?)/i', $arguments, $a, PREG_PATTERN_ORDER);
+			$a = $a[0];
+		}
 
 		//	if the command is a capital letter, the coords go absolute, otherwise relative
 		if (strtolower($command) == $command) {
