@@ -2006,10 +2006,10 @@ class Svg
 
 					list($pcmd, $bounds) = $this->Arcto($x1, $y1, $x2, $y2, $rx, $ry, $angle, $largeArcFlag, $sweepFlag);
 
-					$minl = min($minl, $x2, min($bounds[0]));
-					$maxr = max($maxr, $x2, max($bounds[0]));
-					$mint = min($mint, $y2, min($bounds[1]));
-					$maxb = max($maxb, $y2, max($bounds[1]));
+					$minl = min($minl, min($bounds[0]));
+					$maxr = max($maxr, max($bounds[0]));
+					$mint = min($mint, min($bounds[1]));
+					$maxb = max($maxb, max($bounds[1]));
 
 					$path_cmd .= $pcmd;
 
@@ -2060,7 +2060,11 @@ class Svg
 		// If rX = 0 or rY = 0 then this arc is treated as a straight line
 		// segment (a "lineto") joining the endpoints.
 		if ($rx == 0.0 || $ry == 0.0) {
-			//   return array(Lineto(x2, y2), $bounds);
+			$start = $this->svg_overflow($x1, -$y1);
+			$end = $this->svg_overflow($x2, -$y2);
+			$bounds = [[$start['x'], $end['x']], [-$start['y'], -$end['y']]];
+
+			return [sprintf('%.3F %.3F l ', $end['x'] * $this->kp, $end['y'] * $this->kp), $bounds];
 		}
 
 		// If rX or rY have negative signs, these are dropped; the absolute

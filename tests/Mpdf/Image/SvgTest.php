@@ -91,4 +91,32 @@ class SvgTest extends \Yoast\PHPUnitPolyfills\TestCases\TestCase
 		$this->svg->ImageSVG($data);
 	}
 
+	/**
+	 * @dataProvider zeroRadiusArcProvider
+	 */
+	public function testZeroRadiusArcRendersAsLine($arcPath, $linePath)
+	{
+		$this->sizeConverter->shouldReceive('convert')->andReturn(7.935);
+		$this->colorConverter->shouldReceive('convert')->andReturn(0);
+
+		$svg = '<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" overflow="hidden"><path d="%s"/></svg>';
+		$expected = $this->svg->ImageSVG(sprintf($svg, $linePath));
+		$actual = $this->svg->ImageSVG(sprintf($svg, $arcPath));
+
+		$this->assertSame($expected['data'], $actual['data']);
+	}
+
+	public static function zeroRadiusArcProvider()
+	{
+		return [
+			'zero horizontal radius' => ['M5 5 a0 10 0 0 1 10 5', 'M5 5 L15 10'],
+			'zero vertical radius' => ['M5 5 A10 0 0 0 1 15 10', 'M5 5 L15 10'],
+			'both radii zero' => ['M5 5 a0 0 0 0 1 10 5', 'M5 5 L15 10'],
+			'repeated relative arcs and continuation' => ['M5 5 a0 10 0 0 1 10 5 10 0 30 1 0 -3 4 l2 -1', 'M5 5 L15 10 12 14 14 13'],
+			'repeated absolute arcs and continuation' => ['M5 5 A0 10 0 0 1 15 10 0 0 0 0 1 12 14 l2 -1', 'M5 5 L15 10 12 14 14 13'],
+			'coincident endpoints' => ['M5 5 A0 10 0 0 1 5 5 l2 -1', 'M5 5 L7 4'],
+			'overflow and continuation' => ['M5 5 a0 10 0 0 1 35 35 l-20 -20', 'M5 5 L40 40 20 20'],
+		];
+	}
+
 }
