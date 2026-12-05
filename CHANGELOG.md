@@ -29,6 +29,7 @@ Bugfixes
 * Fixed undefined array key warning in `Tag\Br` when `<br>` is inside a later `dir`/`unicode-bidi` inline (#2240)
 * Fixed Adobe Acrobat page error with SVG/WMF Form XObjects: their resource dictionary no longer contains the Form XObjects themselves
 * Fixed `box-shadow` and `text-shadow` colours written without spaces after commas (minified `rgba(0,0,0,0.5)`) being split into invalid sizes and a `#888888` fallback colour
+* Fixed SVG elliptical arcs whose flags are written without separators (`0110 5` for flags `0` `1` and coordinates `10` `5`) shifting later arguments and raising `DivisionByZeroError`. A segment missing one of its seven arguments is ignored, and earlier complete segments are kept (#2262)
 
 mPDF 8.2.x
 ===========================
