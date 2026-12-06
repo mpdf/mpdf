@@ -38,7 +38,7 @@ jobs:
           tools: composer:v2
 
       - name: "Install dependencies"
-        run: "composer install --no-interaction --no-progress && composer require \"phpstan/phpstan:^2.0\""
+        run: "composer install --no-interaction --no-progress && composer require \"phpstan/phpstan:2.4.0\""
 
       - name: "Static Analysis check"
         run: vendor/bin/phpstan --no-progress

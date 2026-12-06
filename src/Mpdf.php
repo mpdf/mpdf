@@ -33,7 +33,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 	use FpdiTrait;
 	use MpdfPsrLogAwareTrait;
 
-	const VERSION = '8.3.2';
+	const VERSION = '8.3.3';
 
 	const SCALE = 72 / 25.4;
 
@@ -4821,7 +4821,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 			$this->pageoutput[$this->page]['FillColor'] = $this->FillColor;
 		}
 
-		if ($lineBox && isset($lineBox['boxtop']) && $txt) { // i.e. always from WriteFlowingBlock/finishFlowingBlock (but not objects -
+		if ($lineBox && isset($lineBox['boxtop']) && (string) $txt !== '') { // i.e. always from WriteFlowingBlock/finishFlowingBlock (but not objects -
 			// which only have $lineBox['top'] set)
 			$boxtop = $this->y + $lineBox['boxtop'];
 			$boxbottom = $this->y + $lineBox['boxbottom'];
@@ -13786,11 +13786,13 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 						continue;
 					}
 					/* -- END CSS-POSITION -- */
-					$regexp = '|=\'(.*?)\'|s'; // eliminate single quotes, if any
+					// single quoted values containing double quotes are kept as they are, see the
+					// attribute extraction below, which would truncate them
+					$regexp = '|=\'([^\'"]*)\'|s';
 					$e = preg_replace($regexp, "=\"\$1\"", $e);
 					// changes anykey=anyvalue to anykey="anyvalue" (only do this inside [some] tags)
 					if (substr($e, 0, 10) != 'pageheader' && substr($e, 0, 10) != 'pagefooter' && substr($e, 0, 12) != 'tocpagebreak' && substr($e, 0, 10) != 'indexentry' && substr($e, 0, 8) != 'tocentry') { // mPDF 6  (ZZZ99H)
-						$regexp = '| (\\w+?)=([^\\s>"]+)|si';
+						$regexp = '| (\\w+?)=((?![\'"])[^\\s>"]+)|si';
 						$e = preg_replace($regexp, " \$1=\"\$2\"", $e);
 					}
 
@@ -13824,7 +13826,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 					preg_match_all('/\\S{1,32}=["][^"]*["]/', $e, $contents1);
 					preg_match_all('/\\S{1,32}=[\'][^\']*[\']/i', $e, $contents2);
 
-					$contents = array_merge($contents1, $contents2);
+					$contents = array_merge($contents1[0], $contents2[0]);
 					preg_match('/\\S+/', $e, $a2);
 					$tag = (isset($a2[0]) ? strtoupper($a2[0]) : '');
 					$attr = [];
@@ -13832,7 +13834,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 						$attr['ORIG_SRC'] = $orig_srcpath;
 					}
 					if (!empty($contents)) {
-						foreach ($contents[0] as $v) {
+						foreach ($contents as $v) {
 							// Changed to allow style="background: url('bg.jpg')"
 							if (preg_match('/^([^=]*)=["]?([^"]*)["]?$/', $v, $a3) || preg_match('/^([^=]*)=[\']?([^\']*)[\']?$/', $v, $a3)) {
 								if (strtoupper($a3[1]) == 'ID' || strtoupper($a3[1]) == 'CLASS') { // 4.2.013 Omits STYLE
@@ -15530,7 +15532,8 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 
 		} elseif (preg_match('/U\+([a-fA-F0-9]+)/i', $listitemtype, $m)) { // SYMBOL 2 (needs new font)
 
-			if ($this->_charDefined($this->CurrentFont['cw'], hexdec($m[1]))) {
+			// PHP 8.6 raises a notice from hexdec() for values above PHP_INT_MAX
+			if ($this->_charDefined($this->CurrentFont['cw'], @hexdec($m[1]))) {
 				$list_item_marker = UtfString::codeHex2utf($m[1]);
 			} else {
 				$list_item_marker = '-';
@@ -24138,17 +24141,31 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 
 		// Alphabetic sort of the references
 		$originalLocale = setlocale(LC_COLLATE, 0);
-		if ($indexCollationLocale) {
-			setlocale(LC_COLLATE, $indexCollationLocale);
+		$locale = $indexCollationLocale ?: $originalLocale;
+
+		if (in_array(strtok($locale, '.@'), ['C', 'POSIX'], true)) {
+			$compare = function ($a, $b) {
+				return strcmp(strtolower($a), strtolower($b));
+			};
+		} elseif (class_exists('Collator')) {
+			$collator = new \Collator($locale);
+			// strtolower() is locale-aware on PHP < 8.0 and can break UTF-8 sequences
+			$compare = function ($a, $b) use ($collator) {
+				return (int) $collator->compare(mb_strtolower($a, 'UTF-8'), mb_strtolower($b, 'UTF-8'));
+			};
+		} else {
+			setlocale(LC_COLLATE, $locale);
+			$compare = function ($a, $b) {
+				// deprecated since PHP 8.6, only reached without ext-intl
+				return @strcoll(strtolower($a), strtolower($b));
+			};
 		}
 
-		usort($this->Reference, function ($a, $b) {
-			return strcoll(strtolower($a['uf']), strtolower($b['uf']));
+		usort($this->Reference, function ($a, $b) use ($compare) {
+			return $compare($a['uf'], $b['uf']);
 		});
 
-		if ($indexCollationLocale) {
-			setlocale(LC_COLLATE, $originalLocale);
-		}
+		setlocale(LC_COLLATE, $originalLocale);
 
 		$html = '<div class="mpdf_index_main">';
 
@@ -27517,6 +27534,16 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 		$html = str_replace(mb_convert_encoding('{PAGENO}', 'UTF-16BE', 'UTF-8'), mb_convert_encoding($PAGENO, 'UTF-16BE', 'UTF-8'), $html);
 		$html = str_replace(mb_convert_encoding($this->aliasNbPgGp, 'UTF-16BE', 'UTF-8'), mb_convert_encoding($NbPgGp, 'UTF-16BE', 'UTF-8'), $html); // {nbpg}
 		$html = str_replace(mb_convert_encoding($this->aliasNbPg, 'UTF-16BE', 'UTF-8'), mb_convert_encoding($NbPg, 'UTF-16BE', 'UTF-8'), $html); // {nb}
+
+		// Replaces for the body written in SIP/SMP subset fonts (hex strings of subset indexes, ASCII maps 1:1)
+		$search = ['{PAGENO}', $this->aliasNbPgGp, $this->aliasNbPg];
+		$replace = [$PAGENO, $NbPgGp, $NbPg];
+		$html = preg_replace_callback('/<((?:[0-9A-F]{2})+)>/', function ($matches) use ($search, $replace) {
+			$text = hex2bin($matches[1]);
+			$replaced = str_replace($search, $replace, $text);
+
+			return $replaced === $text ? $matches[0] : '<' . strtoupper(bin2hex($replaced)) . '>';
+		}, $html);
 
 		// Date replace
 		$html = preg_replace_callback('/\{DATE\s+(.*?)\}/', [$this, 'date_callback'], $html); // mPDF 5.7

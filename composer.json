@@ -40,6 +40,7 @@
 		"yoast/phpunit-polyfills": "^1.0"
 	},
 	"suggest": {
+		"ext-intl": "Needed for locale-aware sorting of index entries",
 		"ext-bcmath": "Needed for generation of some types of barcodes",
 		"ext-zlib": "Needed for compression of embedded resources, such as fonts",
 		"ext-xml": "Needed mainly for SVG manipulation",

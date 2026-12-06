@@ -879,19 +879,19 @@ parameters:
 		-
 			message: '#^Variable \$PosLookupRecord might not be defined\.$#'
 			identifier: variable.undefined
-			count: 1
+			count: 3
 			path: src/Otl.php
 
 		-
 			message: '#^Variable \$SequenceIndex might not be defined\.$#'
 			identifier: variable.undefined
-			count: 4
+			count: 8
 			path: src/Otl.php
 
 		-
 			message: '#^Variable \$SubstLookupRecord might not be defined\.$#'
 			identifier: variable.undefined
-			count: 2
+			count: 6
 			path: src/Otl.php
 
 		-
@@ -979,12 +979,6 @@ parameters:
 			path: src/OtlDump.php
 
 		-
-			message: '#^Variable \$arr might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: src/OtlDump.php
-
-		-
 			message: '#^Variable \$backtrackGlyphs might not be defined\.$#'
 			identifier: variable.undefined
 			count: 4
@@ -1045,27 +1039,9 @@ parameters:
 			path: src/TTFontFile.php
 
 		-
-			message: '#^Variable \$arr might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: src/TTFontFile.php
-
-		-
 			message: '#^Variable \$backtrackGlyphs might not be defined\.$#'
 			identifier: variable.undefined
 			count: 6
-			path: src/TTFontFile.php
-
-		-
-			message: '#^Variable \$format might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: src/TTFontFile.php
-
-		-
-			message: '#^Variable \$glyphData might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
 			path: src/TTFontFile.php
 
 		-
@@ -1100,12 +1076,6 @@ parameters:
 
 		-
 			message: '#^Variable \$type might not be defined\.$#'
-			identifier: variable.undefined
-			count: 3
-			path: src/TTFontFile.php
-
-		-
-			message: '#^Variable \$up might not be defined\.$#'
 			identifier: variable.undefined
 			count: 3
 			path: src/TTFontFile.php
@@ -1161,7 +1131,7 @@ parameters:
 		-
 			message: '#^Variable \$added_page might not be defined\.$#'
 			identifier: variable.undefined
-			count: 3
+			count: 5
 			path: src/Tag/Table.php
 
 		-
@@ -1171,33 +1141,9 @@ parameters:
 			path: src/Tag/Table.php
 
 		-
-			message: '#^Variable \$cellLineHeight might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: src/Tag/Table.php
-
-		-
-			message: '#^Variable \$cellLineStackingShift might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: src/Tag/Table.php
-
-		-
-			message: '#^Variable \$cellLineStackingStrategy might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: src/Tag/Table.php
-
-		-
-			message: '#^Variable \$direction might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: src/Tag/Table.php
-
-		-
 			message: '#^Variable \$fullpage might not be defined\.$#'
 			identifier: variable.undefined
-			count: 2
+			count: 5
 			path: src/Tag/Table.php
 
 		-
@@ -1209,7 +1155,7 @@ parameters:
 		-
 			message: '#^Variable \$maxrowheight might not be defined\.$#'
 			identifier: variable.undefined
-			count: 2
+			count: 3
 			path: src/Tag/Table.php
 
 		-
@@ -1227,13 +1173,7 @@ parameters:
 		-
 			message: '#^Variable \$tableheight might not be defined\.$#'
 			identifier: variable.undefined
-			count: 4
-			path: src/Tag/Table.php
-
-		-
-			message: '#^Variable \$txta might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
+			count: 6
 			path: src/Tag/Table.php
 
 		-

@@ -16,9 +16,19 @@ Bugfixes
 * Small change to better support list-style-type on list items within tables
 * Fixed parsing sheet-size CSS property for @page
 * Conditional calls to functions removed in PHP 8.5
+* Tests call `setAccessible()` only on PHP < 8.1, as it is deprecated since PHP 8.5
 * Fixed undefined array key warning when ending a multi-column layout (#2214)
 * Fixed division by zero error with invalid (<= 0>) `@page` `size` values, allowed standard values such as `size: A4` (#2101)
 * Fixed `backupSIPFont` not being used for Plane 2 characters while the font cache is empty (#2236)
+* Fixed page number placeholders not replaced in body text using subset (SIP/SMP) fonts (#2192)
+* Added explicit `/Resources` to SVG/WMF Form XObjects, required for valid PDF/A-2 and PDF/A-3 output
+* Fixed text consisting only of `0` being rendered on a different baseline (#2254)
+* Fixed truncation of single quoted attribute values containing double quotes (#2008)
+* Fixed font tables longer than 8192 bytes being cut short when the font is read through a stream that returns partial reads (stream wrappers, `phar://`): truncated OTL data broke mark positioning and raised "Uninitialized string offset" warnings in `Otl::read_ushort()`
+* Index entries are sorted with `Collator` when `ext-intl` is available, avoiding `strcoll()` deprecated in PHP 8.6 (#2245)
+* Fixed undefined array key warning in `Tag\Br` when `<br>` is inside a later `dir`/`unicode-bidi` inline (#2240)
+* Fixed Adobe Acrobat page error with SVG/WMF Form XObjects: their resource dictionary no longer contains the Form XObjects themselves
+* Fixed `box-shadow` and `text-shadow` colours written without spaces after commas (minified `rgba(0,0,0,0.5)`) being split into invalid sizes and a `#888888` fallback colour
 * Fixed undefined array key warning when rendering decomposed Vietnamese text (#2212)
 
 mPDF 8.2.x
