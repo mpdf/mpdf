@@ -7132,7 +7132,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 	 *
 	 * @return string L, R, C or J, or an empty string for auto
 	 */
-	function getTextAlignLast($alignLast, $blockdir)
+	private function getTextAlignLast($alignLast, $blockdir)
 	{
 		switch ($alignLast) {
 			case 'left':
