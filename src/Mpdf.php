@@ -778,6 +778,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 	var $y; // current position in user unit for cell positioning
 
 	var $lasth; // height of last cell printed
+	var $lastBoxLineHeight;
 	var $LineWidth; // line width in user unit
 
 	var $CoreFonts; // array of standard font names
@@ -1122,6 +1123,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 		$this->processingFooter = false;
 		$this->processingHeader = false;
 		$this->lasth = 0;
+		$this->lastBoxLineHeight = 0;
 		$this->FontFamily = '';
 		$this->FontStyle = '';
 		$this->FontSizePt = 9;
@@ -11210,6 +11212,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 			$line_stacking_shift = (isset($this->blk[$this->blklvl]['line_stacking_shift']) ? $this->blk[$this->blklvl]['line_stacking_shift'] : 'consider-shifts');
 		}
 		$boxLineHeight = $this->_computeLineheight($CSSlineheight, $fontsize);
+		$this->lastBoxLineHeight = $boxLineHeight;
 
 
 		// First, set a "strut" using block font at index $lineBox[-1]
@@ -24362,6 +24365,15 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 	// ----------- COLUMNS ---------------------
 	/* -- COLUMNS -- */
 
+	private function getColumnsLineFeedHeight()
+	{
+		if ($this->lastBoxLineHeight) {
+			return min($this->lasth, $this->lastBoxLineHeight);
+		}
+
+		return $this->lasth;
+	}
+
 	function SetColumns($NbCol, $vAlign = '', $gap = 5)
 	{
 		// NbCol = number of columns
@@ -24376,7 +24388,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 				$this->ResetMargins();
 				$this->pgwidth = $this->w - $this->lMargin - $this->rMargin;
 				$this->divwidth = 0;
-				$this->Ln();
+				$this->Ln($this->getColumnsLineFeedHeight());
 			}
 			$this->ColActive = 0;
 			$this->columnbuffer = [];
@@ -24396,7 +24408,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 				$this->ResetMargins();
 			}
 			if (isset($this->y) && $this->y > $this->tMargin) {
-				$this->Ln();
+				$this->Ln($this->getColumnsLineFeedHeight());
 			}
 			$this->NbCol = $NbCol;
 			$this->ColGap = $gap;
