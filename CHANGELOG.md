@@ -30,6 +30,7 @@ Bugfixes
 * Fixed Adobe Acrobat page error with SVG/WMF Form XObjects: their resource dictionary no longer contains the Form XObjects themselves
 * Fixed `box-shadow` and `text-shadow` colours written without spaces after commas (minified `rgba(0,0,0,0.5)`) being split into invalid sizes and a `#888888` fallback colour
 
+* Keep the alpha channel of PNG images when generating PDF/A-2 or PDF/A-3; only PDF/A-1 prohibits transparency, formerly transparent pixels rendered black (#1625)
 mPDF 8.2.x
 ===========================
 
