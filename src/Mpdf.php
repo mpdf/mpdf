@@ -11919,8 +11919,8 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 						$paintcell = false;
 					}
 
-					// Vertical align
-					if ($R && intval($R) > 0 && isset($va) && $va != 'B') {
+					// Vertical align, as for the cells of the table itself: only text rotated by less than 90 degrees is bottom-aligned
+					if ($R && intval($R) > 0 && intval($R) < 90 && isset($va) && $va != 'B') {
 						$va = 'B';
 					}
 
