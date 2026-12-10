@@ -590,11 +590,15 @@ class Table extends Tag
 			}
 			$temp = [];
 			$temptf = [];
+			$rowkeys = [];
+			$tfrowkeys = [];
 			foreach ($this->mpdf->table[$this->mpdf->tableLevel][$this->mpdf->tbctr[$this->mpdf->tableLevel]]['cells'] as $k => $row) {
 				if (in_array($k, $tfrows)) {
 					$temptf[] = $row;
+					$tfrowkeys[] = $k;
 				} else {
 					$temp[] = $row;
+					$rowkeys[] = $k;
 				}
 			}
 			$this->mpdf->table[$this->mpdf->tableLevel][$this->mpdf->tbctr[$this->mpdf->tableLevel]]['is_tfoot'] = [];
@@ -603,8 +607,12 @@ class Table extends Tag
 			}
 			// Update nestedpos row references
 			if (isset($this->mpdf->table[$this->mpdf->tableLevel + 1]) && count($this->mpdf->table[$this->mpdf->tableLevel + 1])) {
+				$newrows = array_flip(array_merge($rowkeys, $tfrowkeys));
 				foreach ($this->mpdf->table[$this->mpdf->tableLevel + 1] as $nid => $nested) {
-					$this->mpdf->table[$this->mpdf->tableLevel + 1][$nid]['nestedpos'][0] -= count($temptf);
+					list($parentrow, , $parentnid) = $nested['nestedpos'];
+					if ($parentnid == $this->mpdf->tbctr[$this->mpdf->tableLevel] && isset($newrows[$parentrow])) {
+						$this->mpdf->table[$this->mpdf->tableLevel + 1][$nid]['nestedpos'][0] = $newrows[$parentrow];
+					}
 				}
 			}
 			$this->mpdf->table[$this->mpdf->tableLevel][$this->mpdf->tbctr[$this->mpdf->tableLevel]]['cells'] = array_merge($temp, $temptf);
