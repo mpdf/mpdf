@@ -29,6 +29,7 @@ Bugfixes
 * Fixed undefined array key warning in `Tag\Br` when `<br>` is inside a later `dir`/`unicode-bidi` inline (#2240)
 * Fixed Adobe Acrobat page error with SVG/WMF Form XObjects: their resource dictionary no longer contains the Form XObjects themselves
 * Fixed `box-shadow` and `text-shadow` colours written without spaces after commas (minified `rgba(0,0,0,0.5)`) being split into invalid sizes and a `#888888` fallback colour
+* Fixed nested tables in a table with `<tfoot>` being linked to the wrong parent row, raising "Trying to access array offset on null" (#2011)
 
 mPDF 8.2.x
 ===========================
