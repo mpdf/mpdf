@@ -361,7 +361,7 @@ class NormalizeProperties
 			$this->properties['BORDER-LEFT-WIDTH'] = $e['L'];
 
 		} elseif ($key === 'BORDER-COLOR') {
-			$e = $this->expandShorthandProperty($value);
+			$e = $this->expandShorthandProperty(preg_replace('/\s+(?=[^()]*\))/', '', $value));
 			if (empty($e)) {
 				return;
 			}
@@ -668,11 +668,7 @@ class NormalizeProperties
 	 */
 	protected function normalizeBorderString($bd)
 	{
-		preg_match_all("/\((.*?)\)/", $bd, $m);
-		foreach ($m[1] as $i => $value) {
-			$sub = str_replace(' ', '', $m[1][$i]);
-			$bd = str_replace($m[1][$i], $sub, $bd);
-		}
+		$bd = preg_replace('/\s+(?=[^()]*\))/', '', $bd);
 
 		$prop = preg_split('/\s+/', trim($bd));
 		if (count($prop) > 3) {
