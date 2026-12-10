@@ -24376,7 +24376,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 				$this->ResetMargins();
 				$this->pgwidth = $this->w - $this->lMargin - $this->rMargin;
 				$this->divwidth = 0;
-				$this->Ln();
+				$this->Ln($this->FontSize * $this->normalLineheight);
 			}
 			$this->ColActive = 0;
 			$this->columnbuffer = [];
