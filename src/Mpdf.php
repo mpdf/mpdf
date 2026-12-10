@@ -20165,7 +20165,9 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 					for ($k = 0; $k < $numcols; $k++) {
 						if (isset($widthcols[$k]['wpercent'])) {
 							$curr = $widthcols[$k]['miw'];
-							$widthcols[$k]['miw'] = ($table['w'] - $tblbw) * $widthcols[$k]['wpercent'] / 100;
+							// Do not take the minimum width of the other columns, e.g. for width="100%"
+							$available = $table['w'] - $tblbw - ($wis - $curr);
+							$widthcols[$k]['miw'] = max($curr, min(($table['w'] - $tblbw) * $widthcols[$k]['wpercent'] / 100, $available));
 							$wis += $widthcols[$k]['miw'] - $curr;
 							$wisa += $widthcols[$k]['miw'] - $curr;
 						}
