@@ -6072,7 +6072,11 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 								}
 							}
 
-							list($charspacing, $ws, $kashida) = $this->GetJspacing($nb_carac, $nb_spaces, ((($wmax) - $len_ligne) * Mpdf::SCALE), $inclCursive, $tmpOTLdata);
+							$cOTLdata = !empty($tmpOTLdata) ? [$tmpOTLdata] : [];
+							list($charspacing, $ws, $kashida) = $this->GetJspacing($nb_carac, $nb_spaces, ((($wmax) - $len_ligne) * Mpdf::SCALE), $inclCursive, $cOTLdata);
+							if (!empty($cOTLdata)) {
+								$tmpOTLdata = $cOTLdata[0];
+							}
 							$this->SetSpacing($charspacing, $ws);
 						}
 
