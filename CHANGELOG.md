@@ -14,6 +14,7 @@ Bugfixes
 * Fix `TypeError` in `transformRotate` for non-numeric CSS transform values (#2056)
 * Fix `TypeError` with non-numeric `rotate` values like `none` or `90deg` on tables (@derrabus, #2178)
 * Small change to better support list-style-type on list items within tables
+* Fixed the orientation passed to `AddPage()` being ignored when `@page` CSS is used (#2127)
 * Fixed parsing sheet-size CSS property for @page
 * Conditional calls to functions removed in PHP 8.5
 * Tests call `setAccessible()` only on PHP < 8.1, as it is deprecated since PHP 8.5

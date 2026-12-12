@@ -10179,7 +10179,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 				$psel = '';
 			}
 
-			list($orientation, $mgl, $mgr, $mgt, $mgb, $mgh, $mgf, $hname, $fname, $bg, $resetpagenum, $pagenumstyle, $suppress, $marks, $newformat) = $this->SetPagedMediaCSS($psel, $first, $oddEven);
+			list($orientation, $mgl, $mgr, $mgt, $mgb, $mgh, $mgf, $hname, $fname, $bg, $resetpagenum, $pagenumstyle, $suppress, $marks, $newformat) = $this->SetPagedMediaCSS($psel, $first, $oddEven, $orientation);
 
 			if ($this->mirrorMargins && ($this->page % 2 === 0)) {
 
@@ -14946,7 +14946,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 	/* -- HTML-CSS -- */
 	/* -- CSS-PAGE -- */
 
-	function SetPagedMediaCSS($name, $first, $oddEven)
+	function SetPagedMediaCSS($name, $first, $oddEven, $requestedOrientation = '')
 	{
 		if ($oddEven == 'E') {
 			if ($this->directionality == 'rtl') {
@@ -15215,7 +15215,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 			$outer_width_TB = 0;
 			if (!$newformat) {
 				if (strtoupper($p['SIZE']) == 'AUTO') {
-					$p['ORIENTATION'] = $this->DefOrientation;
+					$p['ORIENTATION'] = $requestedOrientation ? strtoupper(substr($requestedOrientation, 0, 1)) : $this->DefOrientation;
 				} elseif (strtoupper($p['SIZE']) == 'LANDSCAPE') {
 					$p['ORIENTATION'] = 'L';
 				} else {
