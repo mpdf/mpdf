@@ -31,6 +31,25 @@ class AddFontTest extends \Yoast\PHPUnitPolyfills\TestCases\TestCase
 		$this->mpdf->AddFont('font');
 	}
 
+	public function testAddFontKeepsConfiguredTtcFontId()
+	{
+		$this->mpdf->fontdata['ttcfontidtest'] = [
+			'R' => 'DejaVuSans.ttf',
+		];
+		$this->mpdf->AddFont('ttcfontidtest');
+
+		$mpdf = new Mpdf();
+		$mpdf->fontdata['ttcfontidtest'] = [
+			'R' => 'DejaVuSans.ttf',
+			'TTCfontID' => [
+				'R' => 3,
+			],
+		];
+		$mpdf->AddFont('ttcfontidtest');
+
+		$this->assertSame(3, $mpdf->fonts['ttcfontidtest']['TTCfontID']);
+	}
+
 	public function testDejavuSerifCondensed()
 	{
 		$ttf = $this->mpdf->FontFiles['dejavuserifcondensed'];
