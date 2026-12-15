@@ -22181,10 +22181,9 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 					$pagebreaklookaheadheight = $h;
 					while (isset($table['pagebreak-before']) && isset($table['pagebreak-before'][$i + $pagebreaklookahead]) && $table['pagebreak-before'][$i + $pagebreaklookahead] == 'avoid') {
 						// pagebreak-after is mapped to pagebreak-before on i+1 in Tags/Tr.php
-						$pagebreaklookahead++;
 						list($y2, $h2) = $this->_tableGetHeight($table, $i + $pagebreaklookahead, $j);
 						$pagebreaklookaheadheight += $h2;
-
+						$pagebreaklookahead++;
 					}
 					// corner case: if the pagelookahead is bigger than the pagesize, we break anyway, so fill up the page
 					if ($pagebreaklookaheadheight + $extra > $pagetrigger + 0.001) {
