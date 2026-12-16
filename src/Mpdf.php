@@ -2013,19 +2013,20 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 
 		/* -- END COLUMNS -- */
 
-		// BODY Backgrounds
-		$s = '';
+		// Inserting a TOC calls AddPage(), which already paints the last content page's backgrounds.
+		$hasTOC = $this->tableOfContents->TOCmark || count($this->tableOfContents->m_TOC);
+		if (!$hasTOC) {
+			$s = $this->PrintBodyBackgrounds();
+			$s .= $this->PrintPageBackgrounds();
 
-		$s .= $this->PrintBodyBackgrounds();
-		$s .= $this->PrintPageBackgrounds();
+			$this->pages[$this->page] = preg_replace(
+				'/(___BACKGROUND___PATTERNS' . $this->uniqstr . ')/',
+				"\n" . $s . "\n" . '\\1',
+				$this->pages[$this->page]
+			);
 
-		$this->pages[$this->page] = preg_replace(
-			'/(___BACKGROUND___PATTERNS' . $this->uniqstr . ')/',
-			"\n" . $s . "\n" . '\\1',
-			$this->pages[$this->page]
-		);
-
-		$this->pageBackgrounds = [];
+			$this->pageBackgrounds = [];
+		}
 
 		if ($this->visibility != 'visible') {
 			$this->SetVisibility('visible');
@@ -2039,7 +2040,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 			$this->InFooter = false;
 		}
 
-		if ($this->tableOfContents->TOCmark || count($this->tableOfContents->m_TOC)) {
+		if ($hasTOC) {
 			$this->tableOfContents->insertTOC();
 		}
 
@@ -22181,10 +22182,9 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 					$pagebreaklookaheadheight = $h;
 					while (isset($table['pagebreak-before']) && isset($table['pagebreak-before'][$i + $pagebreaklookahead]) && $table['pagebreak-before'][$i + $pagebreaklookahead] == 'avoid') {
 						// pagebreak-after is mapped to pagebreak-before on i+1 in Tags/Tr.php
-						$pagebreaklookahead++;
 						list($y2, $h2) = $this->_tableGetHeight($table, $i + $pagebreaklookahead, $j);
 						$pagebreaklookaheadheight += $h2;
-
+						$pagebreaklookahead++;
 					}
 					// corner case: if the pagelookahead is bigger than the pagesize, we break anyway, so fill up the page
 					if ($pagebreaklookaheadheight + $extra > $pagetrigger + 0.001) {
