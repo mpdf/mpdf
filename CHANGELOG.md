@@ -11,6 +11,7 @@ New features
 
 Bugfixes
 --------
+* Fixed the body background covering block backgrounds on the last page when inserting a table of contents (#2159)
 * Fix `TypeError` in `transformRotate` for non-numeric CSS transform values (#2056)
 * Fix `TypeError` with non-numeric `rotate` values like `none` or `90deg` on tables (@derrabus, #2178)
 * Small change to better support list-style-type on list items within tables
@@ -21,6 +22,7 @@ Bugfixes
 * Fixed division by zero error with invalid (<= 0>) `@page` `size` values, allowed standard values such as `size: A4` (#2101)
 * Fixed `backupSIPFont` not being used for Plane 2 characters while the font cache is empty (#2236)
 * Fixed page number placeholders not replaced in body text using subset (SIP/SMP) fonts (#2192)
+* Fixed undefined array key warning in `Mpdf::GetJspacing()` when justifying text in `MultiCell()` with OTL/kashida fonts (#2184)
 * Added explicit `/Resources` to SVG/WMF Form XObjects, required for valid PDF/A-2 and PDF/A-3 output
 * Fixed text consisting only of `0` being rendered on a different baseline (#2254)
 * Fixed truncation of single quoted attribute values containing double quotes (#2008)
@@ -29,7 +31,7 @@ Bugfixes
 * Fixed undefined array key warning in `Tag\Br` when `<br>` is inside a later `dir`/`unicode-bidi` inline (#2240)
 * Fixed Adobe Acrobat page error with SVG/WMF Form XObjects: their resource dictionary no longer contains the Form XObjects themselves
 * Fixed `box-shadow` and `text-shadow` colours written without spaces after commas (minified `rgba(0,0,0,0.5)`) being split into invalid sizes and a `#888888` fallback colour
-* Fixed undefined array key warning in `Mpdf::GetJspacing()` when justifying text in `MultiCell()` with OTL/kashida fonts (#2184)
+* Fixed incorrect page breaks for table rows of different heights grouped with `page-break-before: avoid` or `page-break-after: avoid`
 
 mPDF 8.2.x
 ===========================
