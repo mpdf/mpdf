@@ -31,6 +31,7 @@ Bugfixes
 * Fixed Adobe Acrobat page error with SVG/WMF Form XObjects: their resource dictionary no longer contains the Form XObjects themselves
 * Fixed `box-shadow` and `text-shadow` colours written without spaces after commas (minified `rgba(0,0,0,0.5)`) being split into invalid sizes and a `#888888` fallback colour
 * Fixed incorrect page breaks for table rows of different heights grouped with `page-break-before: avoid` or `page-break-after: avoid`
+* Fixed `TTCfontID` assignment in `AddFont()` using boolean `isset()` result instead of configured font index (#2272)
 
 mPDF 8.2.x
 ===========================
