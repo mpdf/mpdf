@@ -34,6 +34,8 @@ Bugfixes
 * Fixed incorrect page breaks for table rows of different heights grouped with `page-break-before: avoid` or `page-break-after: avoid`
 * Fixed errors when painting a block border whose colour is `transparent` or not recognised (#1509, #1580)
 * Fixed `Invalid color input` exception when painting table borders with `inset`, `outset`, `groove`, or `ridge` styles and a `transparent` or unrecognised colour (#1357)
+* Security: inline object attributes are unserialized with `allowed_classes` disabled (PHP 7.0+), preventing PHP object injection
+* Security: the internal object marker can no longer be forged from text set in a core font or from `<tts>`, `<ttz>` and `<tta>` content
 * Security: stream wrappers are checked again after path resolution, closing a `phar://` blacklist bypass
 
 mPDF 8.2.x

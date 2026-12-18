@@ -9111,7 +9111,15 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 			$sp[$v[0]] = trim($v[1], Mpdf::OBJECT_IDENTIFIER);
 		}
 
-		return (unserialize($sp['objattr']));
+		return $this->unserializeObjAttr($sp['objattr']);
+	}
+
+	private function unserializeObjAttr($serialized)
+	{
+		// unserialize() options are not available in PHP 5.6
+		$objattr = PHP_VERSION_ID < 70000 ? unserialize($serialized) : unserialize($serialized, ['allowed_classes' => false]);
+
+		return is_array($objattr) ? $objattr : [];
 	}
 
 	function inlineObject($type, $x, $y, $objattr, $Lmargin, $widthUsed, $maxWidth, $lineHeight, $paint = false, $is_table = false)
@@ -13542,6 +13550,10 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 					}
 				}
 
+				if ($this->usingCoreFont || $this->tts || $this->ttz || $this->tta) {
+					$e = str_replace(Mpdf::OBJECT_IDENTIFIER, ' ', $e);
+				}
+
 				//  FORM ELEMENTS
 				if ($this->specialcontent) {
 					/* -- FORMS -- */
@@ -13568,7 +13580,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 						$this->OTLdata = [];
 					} // TEXTAREA
 					else {
-						$objattr = unserialize($this->specialcontent);
+						$objattr = $this->unserializeObjAttr($this->specialcontent);
 						$objattr['text'] = $e;
 						$objattr['OTLdata'] = $this->OTLdata;
 						$this->OTLdata = [];
