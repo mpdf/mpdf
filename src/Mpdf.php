@@ -16659,6 +16659,10 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 	function _setBorderLine($b, $k = 1)
 	{
 		$this->SetLineWidth($b['w'] / $k);
+		if (!$b['c']) {
+			$this->SetDColor($this->colorConverter->convert(0, $this->PDFAXwarnings));
+			return;
+		}
 		$this->SetDColor($b['c']);
 		if ($b['c'][0] == 5) { // RGBa
 			$this->SetAlpha(ord($b['c'][4]) / 100, 'Normal', false, 'S'); // mPDF 5.7.2
