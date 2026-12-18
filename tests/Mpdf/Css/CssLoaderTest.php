@@ -51,15 +51,43 @@ class CssLoaderTest extends \Yoast\PHPUnitPolyfills\TestCases\TestCase
 		$this->assertEquals('body { color: red; }', $css);
 	}
 
-	public function testLoadStylesheetRetry()
+	/**
+	 * @backupGlobals enabled
+	 * @dataProvider providerLocalStylesheetPaths
+	 */
+	public function testLoadStylesheetRetry($url, $expectedPath)
 	{
+		$_SERVER['DOCUMENT_ROOT'] = '/var/www';
+		$this->mpdf->basepathIsLocal = true;
+
 		$this->assetFetcher->expects($this->exactly(2))
 			->method('fetchDataFromPath')
-			->withConsecutive(['style.css'], [$this->anything()]) // 2nd call uses normalized path
-			->willReturnOnConsecutiveCalls(false, 'body { color: blue; }');
+			->withConsecutive([$url], [$expectedPath])
+			->willReturnOnConsecutiveCalls('', 'body { color: blue; }');
 
-		$css = $this->cssLoader->loadStylesheet('style.css');
+		$css = $this->cssLoader->loadStylesheet($url);
 		$this->assertEquals('body { color: blue; }', $css);
+	}
+
+	public static function providerLocalStylesheetPaths()
+	{
+		return [
+			['style.css', 'style.css'],
+			['https://example.com/style.css', '/var/www/style.css'],
+			['https://example.com', 'https://example.com'],
+		];
+	}
+
+	public function testRemoteBasePathDoesNotRetry()
+	{
+		$url = 'https://example.com/style.css';
+		$this->mpdf->basepathIsLocal = false;
+		$this->assetFetcher->expects($this->once())
+			->method('fetchDataFromPath')
+			->with($url)
+			->willReturn('');
+
+		$this->assertSame('', $this->cssLoader->loadStylesheet($url));
 	}
 
 	public function testExtractExternalStylesheetUrls()
