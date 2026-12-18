@@ -342,6 +342,10 @@ class CssMerger
 			$this->cssProperties['BACKGROUND-COLOR'] = $this->colorConverter->colAtoString($cor);
 		}
 
+		if (!empty($previousBlock['align_last'])) {
+			$this->cssProperties['TEXT-ALIGN-LAST'] = $previousBlock['align_last'];
+		}
+
 		if (isset($previousBlock['text_indent'])) {
 			$this->cssProperties['TEXT-INDENT'] = $previousBlock['text_indent'];
 		}

@@ -8,6 +8,7 @@ New features
 * Reduce memory usage by using array buffer (@jorrit #2151)
 * Add support for custom `AssetFetcher` via the service container (@splitbrain, #2165) 
 * AVIF images Support
+* Support for the CSS `text-align-last` property on block elements (#2189)
 
 Bugfixes
 --------

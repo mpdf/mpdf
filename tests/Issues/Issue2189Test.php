@@ -1,0 +1,96 @@
+<?php
+
+namespace Issues;
+
+class Issue2189Test extends \Yoast\PHPUnitPolyfills\TestCases\TestCase
+{
+
+	private $text;
+
+	protected function set_up()
+	{
+		parent::set_up();
+
+		$this->text = str_repeat('Lorem ipsum dolor sit amet consectetur. ', 6) . 'Last line here.';
+	}
+
+	public function testLastLineIsJustified()
+	{
+		$lines = $this->renderLines('text-align: justify; text-align-last: justify');
+
+		$this->assertCount(3, $lines);
+		$this->assertTrue($lines[2]['spaced']);
+	}
+
+	public function testAutoKeepsLastLineUnjustified()
+	{
+		$lines = $this->renderLines('text-align: justify; text-align-last: auto');
+
+		$this->assertCount(3, $lines);
+		$this->assertTrue($lines[1]['spaced']);
+		$this->assertFalse($lines[2]['spaced']);
+	}
+
+	public function testLastLineIsAlignedRight()
+	{
+		$lines = $this->renderLines('text-align: justify; text-align-last: right');
+
+		$this->assertCount(3, $lines);
+		$this->assertSame($lines[0]['x'], $lines[1]['x']);
+		$this->assertGreaterThan($lines[0]['x'], $lines[2]['x']);
+	}
+
+	public function testLastLineIsCentered()
+	{
+		$right = $this->renderLines('text-align-last: right');
+		$center = $this->renderLines('text-align-last: center');
+
+		$this->assertGreaterThan($center[0]['x'], $center[2]['x']);
+		$this->assertLessThan($right[2]['x'], $center[2]['x']);
+	}
+
+	public function testLineBeforeForcedBreakIsAligned()
+	{
+		$lines = $this->renderLines('text-align-last: right', '<br>Short');
+
+		$this->assertCount(4, $lines);
+		$this->assertGreaterThan($lines[2]['x'], $lines[3]['x']);
+	}
+
+	public function testValueIsInherited()
+	{
+		$lines = $this->renderLines('', '', 'text-align-last: right');
+
+		$this->assertGreaterThan($lines[0]['x'], $lines[2]['x']);
+	}
+
+	public function testEndIsLeftInRtlBlocks()
+	{
+		$start = $this->renderLines('text-align-last: start', '', '', 'rtl');
+		$end = $this->renderLines('text-align-last: end', '', '', 'rtl');
+
+		$this->assertGreaterThan($end[2]['x'], $start[2]['x']);
+		$this->assertLessThanOrEqual($end[0]['x'], $end[2]['x']);
+	}
+
+	private function renderLines($style, $suffix = '', $parentStyle = '', $dir = 'ltr')
+	{
+		$mpdf = new \Mpdf\Mpdf();
+		$mpdf->SetCompression(false);
+
+		$mpdf->WriteHTML(
+			'<div style="' . $parentStyle . '"><p dir="' . $dir . '" style="' . $style . '">'
+			. $this->text . $suffix . '</p></div>'
+		);
+
+		preg_match_all('/BT ([\d.]+) [\d.]+ Td  ([\d.]+ Tc )?/', $mpdf->OutputBinaryData(), $matches, PREG_SET_ORDER);
+
+		$lines = [];
+		foreach ($matches as $match) {
+			$lines[] = ['x' => (float) $match[1], 'spaced' => !empty($match[2])];
+		}
+
+		return $lines;
+	}
+
+}
