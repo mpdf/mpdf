@@ -19191,6 +19191,9 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 				}
 
 				$letters = preg_split('//u', $line);
+				if ($letters === false) { // not valid UTF-8 (e.g. single-byte text with core fonts)
+					$letters = str_split($line);
+				}
 				foreach ($letters as $k => $letter) {
 					// mPDF 6
 					if ($checkCJK) {

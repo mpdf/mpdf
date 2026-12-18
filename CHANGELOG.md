@@ -20,6 +20,7 @@ Bugfixes
 * Tests call `setAccessible()` only on PHP < 8.1, as it is deprecated since PHP 8.5
 * Fixed undefined array key warning when ending a multi-column layout (#2214)
 * Fixed division by zero error with invalid (<= 0>) `@page` `size` values, allowed standard values such as `size: A4` (#2101)
+* Fixed invalid foreach argument warning in tables with `overflow: wrap` and non-breaking spaces when using core fonts (#1810)
 * Fixed `backupSIPFont` not being used for Plane 2 characters while the font cache is empty (#2236)
 * Fixed page number placeholders not replaced in body text using subset (SIP/SMP) fonts (#2192)
 * Added explicit `/Resources` to SVG/WMF Form XObjects, required for valid PDF/A-2 and PDF/A-3 output
