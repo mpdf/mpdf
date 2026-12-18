@@ -58,6 +58,7 @@ class FontCache
 
 	public function jsonWrite($filename, $data)
 	{
+		unset($this->memoryCache[$filename]);
 		return $this->cache->write($filename, json_encode($data));
 	}
 

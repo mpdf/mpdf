@@ -72,6 +72,32 @@ class Issue2272Test extends \Yoast\PHPUnitPolyfills\TestCases\TestCase
 		$this->assertStringContainsString('DejaVuSerif', $pdf);
 	}
 
+	public function testLegacyMetricsAreRegeneratedForTheConfiguredTtcMember()
+	{
+		$ttcFile = 'issue2272.ttc';
+		$this->createTwoFontTtc(
+			__DIR__ . '/../../ttfonts/DejaVuSans.ttf',
+			__DIR__ . '/../../ttfonts/DejaVuSerif.ttf',
+			$this->tempDir . '/' . $ttcFile
+		);
+
+		$config = [
+			'tempDir' => $this->tempDir . '/cache',
+			'fontDir' => [$this->tempDir],
+			'fontdata' => ['ttc' => ['R' => $ttcFile, 'TTCfontID' => ['R' => true]]],
+			'default_font' => 'ttc',
+		];
+		$legacy = new Mpdf($config);
+		$legacy->AddFont('ttc');
+		$this->assertSame('DejaVuSans', $legacy->fonts['ttc']['name']);
+
+		$config['fontdata']['ttc']['TTCfontID']['R'] = 2;
+		$upgraded = new Mpdf($config);
+		$upgraded->AddFont('ttc');
+		$this->assertSame(2, $upgraded->fonts['ttc']['TTCfontID']);
+		$this->assertSame('DejaVuSerif', $upgraded->fonts['ttc']['name']);
+	}
+
 	private function createTwoFontTtc($firstTtfPath, $secondTtfPath, $destinationPath)
 	{
 		$first = file_get_contents($firstTtfPath);
