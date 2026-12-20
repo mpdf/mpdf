@@ -149,7 +149,7 @@ class ImageProcessor implements \Psr\Log\LoggerAwareInterface
 		}
 
 		// mPDF 5.7.4 URLs
-		if ($firstTime && $file && strpos($file, 'data:') !== 0) {
+		if ($firstTime && $file && strpos($file, 'data:') !== 0 && !$this->assetFetcher->isPathLocal($file)) {
 			$file = str_replace(' ', '%20', $file);
 		}
 
