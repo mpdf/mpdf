@@ -32,6 +32,7 @@ Bugfixes
 * Fixed `box-shadow` and `text-shadow` colours written without spaces after commas (minified `rgba(0,0,0,0.5)`) being split into invalid sizes and a `#888888` fallback colour
 * Fixed incorrect page breaks for table rows of different heights grouped with `page-break-before: avoid` or `page-break-after: avoid`
 * Fixed errors when painting a block border whose colour is `transparent` or not recognised (#1509, #1580)
+* Fixed an empty absolutely positioned block with a border taking tens of seconds to auto-size and rendering shrunk to nothing (#2137)
 
 mPDF 8.2.x
 ===========================
