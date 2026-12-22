@@ -22,6 +22,42 @@ class AddFontTest extends \Yoast\PHPUnitPolyfills\TestCases\TestCase
 		$this->mpdf->AddFont('sun-exta');
 	}
 
+	/**
+	 * @dataProvider staleOtlCacheProvider
+	 */
+	public function testAStaleOtlCacheIsRebuilt($forgetGposLength)
+	{
+		$tempDir = sys_get_temp_dir() . '/mpdf_otl_cache_' . uniqid();
+		mkdir($tempDir);
+		$cacheDir = $tempDir . '/mpdf/ttfontdata/';
+
+		(new Mpdf(['tempDir' => $tempDir]))->AddFont('dejavusanscondensed');
+		$tables = file_get_contents($cacheDir . 'dejavusanscondensed.GSUBGPOStables.dat');
+		$gdef = json_decode(file_get_contents($cacheDir . 'dejavusanscondensed.GDEFdata.json'), true);
+		$this->assertSame($gdef['GSUB_length'] + $gdef['GPOS_length'], strlen($tables));
+
+		// The GPOS table cut at the first stream read, as a font read through a stream returning at most 8192 bytes left it.
+		file_put_contents($cacheDir . 'dejavusanscondensed.GSUBGPOStables.dat', substr($tables, 0, $gdef['GSUB_length'] + 8192));
+		if ($forgetGposLength) {
+			// A cache written before the GPOS length was recorded.
+			unset($gdef['GPOS_length']);
+			file_put_contents($cacheDir . 'dejavusanscondensed.GDEFdata.json', json_encode($gdef));
+		}
+
+		$mpdf = new Mpdf(['tempDir' => $tempDir]);
+		$mpdf->WriteHTML('<p style="font-family: dejavusanscondensed" dir="rtl">בְּרֵאשִׁית בָּרָא</p>');
+
+		$this->assertSame($tables, file_get_contents($cacheDir . 'dejavusanscondensed.GSUBGPOStables.dat'));
+	}
+
+	public static function staleOtlCacheProvider()
+	{
+		return [
+			'tables cut short' => [false],
+			'cache from before the GPOS length was recorded' => [true],
+		];
+	}
+
 	public function testAddUnsupportedFont()
 	{
 		$this->expectException(\Mpdf\MpdfException::class);
