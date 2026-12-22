@@ -3813,6 +3813,36 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 		$this->fontFileFinder->setDirectories($this->fontDir);
 	}
 
+	/**
+	 * Whether the font's cached GSUB and GPOS tables are whole. A cache written before their length was recorded, or
+	 * cut short when the font was read through a stream returning partial reads, is rebuilt rather than served again.
+	 *
+	 * @param string $fontkey
+	 * @return bool
+	 */
+	private function hasWholeOtlTables($fontkey)
+	{
+		$gdef = $fontkey . '.GDEFdata.json';
+		if (!$this->fontCache->jsonHas($gdef)) {
+			return true;
+		}
+
+		$font = $this->fontCache->jsonLoad($gdef);
+		if (!isset($font['GSUB_length'], $font['GPOS_length'])) {
+			return false;
+		}
+
+		$tables = $fontkey . '.GSUBGPOStables.dat';
+		$length = 0;
+		if ($this->fontCache->has($tables)) {
+			$file = $this->fontCache->tempFilename($tables);
+			clearstatcache(true, $file);
+			$length = filesize($file);
+		}
+
+		return $length === $font['GSUB_length'] + $font['GPOS_length'];
+	}
+
 	function AddFont($family, $style = '')
 	{
 		if (empty($family)) {
@@ -3915,6 +3945,10 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 		if ($this->fontDescriptor != $font['fontmetrics']) {
 			$regenerate = true;
 		} // mPDF 6
+
+		if ($fontUseOTL && !$this->hasWholeOtlTables($fontkey)) {
+			$regenerate = true;
+		}
 
 		$glyphIDtoUni = null;
 		if (empty($font['name']) || $font['originalsize'] != $ttfstat['size'] || $regenerate) {
