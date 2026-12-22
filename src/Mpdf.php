@@ -20380,12 +20380,12 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 			// If it is less than 1/20th of the remaining page height to finish the DIV (i.e. DIV padding + table bottom margin)
 			// then allow for this
 			$enddiv = $this->blk[$this->blklvl]['padding_bottom'] + $this->blk[$this->blklvl]['border_bottom']['w'] + $table['margin']['B'];
-			if ($remainingpage > $enddiv && $enddiv / $remainingpage < 0.05) {
+			if ($remainingpage != 0 && $remainingpage > $enddiv && $enddiv / $remainingpage < 0.05) {
 				$remainingpage -= $enddiv;
 			} elseif ($remainingpage == 0) {
 				$remainingpage = 0.001;
 			}
-			if ($temppgheight > $enddiv && $enddiv / $temppgheight < 0.05) {
+			if ($temppgheight != 0 && $temppgheight > $enddiv && $enddiv / $temppgheight < 0.05) {
 				$temppgheight -= $enddiv;
 			} elseif ($temppgheight == 0) {
 				$temppgheight = 0.001;
