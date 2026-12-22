@@ -24082,12 +24082,31 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 		return $files;
 	}
 
+	private function docPageNumAfterToc($page, array $toc)
+	{
+		$offset = 0;
+		foreach ($toc['pages'] as $tocPage => $count) {
+			if ($page >= $tocPage) {
+				$offset += $count;
+			}
+		}
+
+		$substitutions = $this->PageNumSubstitutions;
+		$this->PageNumSubstitutions = $toc['substitutions'];
+		$number = $this->docPageNum($page + $offset);
+		$this->PageNumSubstitutions = $substitutions;
+
+		return $number;
+	}
+
 	function InsertIndex($usedivletters = 1, $useLinking = false, $indexCollationLocale = '', $indexCollationGroup = '')
 	{
 		$size = count($this->Reference);
 		if ($size == 0) {
 			return false;
 		}
+
+		$toc = $this->tableOfContents->getInsertedPages();
 
 		// $spacer used after named entry
 		// $sep  separates number [groups], $joiner joins numbers in range
@@ -24238,7 +24257,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 									if ($useLinking) {
 										$html .= '<a class="mpdf_index_link" href="@' . $range_start . '">';
 									}
-									$html .= $this->docPageNum($range_start);
+									$html .= $this->docPageNumAfterToc($range_start, $toc);
 									if ($useLinking) {
 										$html .= '</a>';
 									}
@@ -24247,7 +24266,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 									if ($useLinking) {
 										$html .= '<a class="mpdf_index_link" href="@' . $ppp[$zi - 1] . '">';
 									}
-									$html .= $this->docPageNum($ppp[$zi - 1]);
+									$html .= $this->docPageNumAfterToc($ppp[$zi - 1], $toc);
 									if ($useLinking) {
 										$html .= '</a>';
 									}
@@ -24257,7 +24276,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 								if ($useLinking) {
 									$html .= '<a class="mpdf_index_link" href="@' . $ppp[$zi - 1] . '">';
 								}
-								$html .= $this->docPageNum($ppp[$zi - 1]);
+								$html .= $this->docPageNumAfterToc($ppp[$zi - 1], $toc);
 								if ($useLinking) {
 									$html .= '</a>';
 								}
@@ -24272,7 +24291,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 						if ($useLinking) {
 							$html .= '<a class="mpdf_index_link" href="@' . $range_start . '">';
 						}
-						$html .= $this->docPageNum($range_start);
+						$html .= $this->docPageNumAfterToc($range_start, $toc);
 						if ($range_end == $range_start + 1) {
 							if ($useLinking) {
 								$html .= '</a>';
@@ -24281,13 +24300,13 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 							if ($useLinking) {
 								$html .= '<a class="mpdf_index_link" href="@' . $range_end . '">';
 							}
-							$html .= $this->docPageNum($range_end);
+							$html .= $this->docPageNumAfterToc($range_end, $toc);
 							if ($useLinking) {
 								$html .= '</a>';
 							}
 						} else {
 							$html .= $joiner;
-							$html .= $this->docPageNum($range_end);
+							$html .= $this->docPageNumAfterToc($range_end, $toc);
 							if ($useLinking) {
 								$html .= '</a>';
 							}
@@ -24296,7 +24315,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 						if ($useLinking) {
 							$html .= '<a class="mpdf_index_link" href="@' . $ppp[(count($ppp) - 1)] . '">';
 						}
-						$html .= $this->docPageNum($ppp[(count($ppp) - 1)]);
+						$html .= $this->docPageNumAfterToc($ppp[(count($ppp) - 1)], $toc);
 						if ($useLinking) {
 							$html .= '</a>';
 						}
