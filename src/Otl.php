@@ -5205,7 +5205,7 @@ class Otl
 		// Remove any blank chunks made by removing directional codes
 		$numchunks = count($para);
 		for ($nc = ($numchunks - 1); $nc >= 0; $nc--) {
-			if (count($para[$nc][18]['char_data']) == 0) {
+			if (count($para[$nc][18]['char_data']) == 0 && empty($para[$nc][7])) {
 				array_splice($para, $nc, 1);
 			}
 		}
@@ -5559,7 +5559,7 @@ class Otl
 			}
 			// Remove any blank chunks made by removing directional codes
 			for ($nc = ($numchunks - 1); $nc >= 0; $nc--) {
-				if (count($para[$nc][18]['char_data']) == 0) {
+				if (count($para[$nc][18]['char_data']) == 0 && empty($para[$nc][7])) {
 					array_splice($para, $nc, 1);
 				}
 			}
