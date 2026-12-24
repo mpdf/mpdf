@@ -2,12 +2,10 @@
 
 namespace Mpdf\Tag;
 
-use Mpdf\Conversion\DecToAlpha;
 use Mpdf\Conversion\DecToCjk;
 use Mpdf\Conversion\DecToGreek;
 use Mpdf\Conversion\DecToHebrew;
 use Mpdf\Conversion\DecToOther;
-use Mpdf\Conversion\DecToRoman;
 use Mpdf\Mpdf;
 use Mpdf\Utils\Arrays;
 use Mpdf\Utils\UtfString;
@@ -142,7 +140,7 @@ abstract class BlockTag extends Tag
 			// mPDF 6  Lists
 			if ($tag === 'UL' || $tag === 'OL') {
 				$this->mpdf->listlvl++;
-				if (isset($attr['START'])) {
+				if (isset($attr['START']) && $attr['START'] !== '') {
 					$this->mpdf->listcounter[$this->mpdf->listlvl] = (int) $attr['START'] - 1;
 				} else {
 					$this->mpdf->listcounter[$this->mpdf->listlvl] = 0;
@@ -232,8 +230,6 @@ abstract class BlockTag extends Tag
 					$currentListType = strtolower($properties['LIST-STYLE-TYPE']);
 				}
 
-				$decToAlpha = new DecToAlpha();
-				$decToRoman = new DecToRoman();
 				$counter = $this->mpdf->listcounter[$this->mpdf->listlvl];
 				$list_item_color = '';
 
@@ -241,20 +237,14 @@ abstract class BlockTag extends Tag
 					case 'upper-alpha':
 					case 'upper-latin':
 					case 'A':
-						$blt = $decToAlpha->convert($counter) . $this->mpdf->list_number_suffix;
-						break;
 					case 'lower-alpha':
 					case 'lower-latin':
 					case 'a':
-						$blt = $decToAlpha->convert($counter, false) . $this->mpdf->list_number_suffix;
-						break;
 					case 'upper-roman':
 					case 'I':
-						$blt = $decToRoman->convert($counter) . $this->mpdf->list_number_suffix;
-						break;
 					case 'lower-roman':
 					case 'i':
-						$blt = $decToRoman->convert($counter, false) . $this->mpdf->list_number_suffix;
+						$blt = $this->mpdf->_getStyledNumber($counter, $currentListType) . $this->mpdf->list_number_suffix;
 						break;
 					case 'lower-greek':
 						$decToGreek = new DecToGreek();
@@ -950,7 +940,7 @@ abstract class BlockTag extends Tag
 		// mPDF 6  Lists
 		if ($tag === 'OL' || $tag === 'UL') {
 			$this->mpdf->listlvl++;
-			if (!empty($attr['START'])) {
+			if (isset($attr['START']) && $attr['START'] !== '') {
 				$this->mpdf->listcounter[$this->mpdf->listlvl] = (int) $attr['START'] - 1;
 			} else {
 				$this->mpdf->listcounter[$this->mpdf->listlvl] = 0;

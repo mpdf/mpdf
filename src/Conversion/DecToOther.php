@@ -27,7 +27,7 @@ class DecToOther
 		$len = strlen($nstr);
 
 		for ($i = 0; $i < $len; $i++) {
-			if (!$check || $this->mpdf->_charDefined($this->mpdf->CurrentFont['cw'], $cp + ((int) $nstr[$i]))) {
+			if ($nstr[$i] !== '-' && (!$check || $this->mpdf->_charDefined($this->mpdf->CurrentFont['cw'], $cp + ((int) $nstr[$i])))) {
 				$rnum .= UtfString::code2utf($cp + (int) $nstr[$i]);
 			} else {
 				$rnum .= $nstr[$i];
