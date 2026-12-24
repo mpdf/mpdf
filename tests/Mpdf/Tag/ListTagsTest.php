@@ -150,4 +150,31 @@ class ListTagsTest extends BaseTagTestCase
 		$ulTag->open($attr, $ahtml, $ihtml);
 		$this->assertEquals(2, $this->mpdf->listlvl);
 	}
+
+	/**
+	 * @dataProvider listStartProvider
+	 */
+	public function testOl_StartNumbers($attributes, $markers)
+	{
+		$list = '<ol ' . $attributes . '><li>x</li><li>x</li></ol>';
+
+		foreach ([$list, '<table><tr><td>' . $list . '</td></tr></table>'] as $html) {
+			$mpdf = new \Mpdf\Mpdf(['mode' => 'c', 'list_auto_mode' => 'mpdf']);
+			$mpdf->WriteHTML($html);
+
+			preg_match_all('/\((\S+\.) ?\) Tj/', $mpdf->pages[1], $m);
+			$this->assertSame($markers, $m[1]);
+		}
+	}
+
+	public function listStartProvider()
+	{
+		return [
+			['start="0"', ['0.', '1.']],
+			['start="0" type="a"', ['0.', 'a.']],
+			['start="0" type="I"', ['0.', 'I.']],
+			['start="-3" type="i"', ['-3.', '-2.']],
+			['start=""', ['1.', '2.']],
+		];
+	}
 }

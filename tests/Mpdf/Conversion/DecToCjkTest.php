@@ -31,6 +31,7 @@ class DecToCjkTest extends \Yoast\PHPUnitPolyfills\TestCases\TestCase
 	public function conversionProvider()
 	{
 		return [
+			[-12, '-12'],
 			[0, '〇'],
 			[1, '一'],
 			[22, '二二'],

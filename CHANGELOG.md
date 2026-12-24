@@ -32,6 +32,7 @@ Bugfixes
 * Fixed `box-shadow` and `text-shadow` colours written without spaces after commas (minified `rgba(0,0,0,0.5)`) being split into invalid sizes and a `#888888` fallback colour
 * Fixed incorrect page breaks for table rows of different heights grouped with `page-break-before: avoid` or `page-break-after: avoid`
 * Fixed errors when painting a block border whose colour is `transparent` or not recognised (#1509, #1580)
+* Fixed `<ol start="0">` being numbered from 1, an exception for roman numbered lists that start at 0 or below, and a lost minus sign in `cjk-decimal` and other non-latin digits
 
 mPDF 8.2.x
 ===========================

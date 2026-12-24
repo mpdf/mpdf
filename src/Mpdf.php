@@ -11652,6 +11652,11 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 
 		$lowertype = strtolower($type);
 
+		// Latin and roman numbering start at 1, anything lower is written in decimal
+		if ($ppgno < 1 && preg_match('/^(a|i|(upper|lower)-(latin|alpha|roman))$/', $lowertype)) {
+			return $ppgno;
+		}
+
 		if ($lowertype == 'upper-latin' || $lowertype == 'upper-alpha' || $type == 'A') {
 
 			$ppgno = $decToAlpha->convert($ppgno, true);
@@ -15654,7 +15659,6 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 		}
 
 		$decToAlpha = new Conversion\DecToAlpha();
-		$decToRoman = new Conversion\DecToRoman();
 		$decToOther = new Conversion\DecToOther($this);
 
 		switch ($currblk['list_style_type']) {
@@ -15718,7 +15722,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 					$bbit = $maxnum;
 				}
 
-				$maxlnum = $decToRoman->convert($bbit, true);
+				$maxlnum = $this->_getStyledNumber($bbit, 'upper-roman');
 				$blt_width = $this->GetStringWidth($maxlnum . $this->list_number_suffix);
 
 				break;
@@ -15749,7 +15753,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 				} else {
 					$bbit = $maxnum;
 				}
-				$maxlnum = $decToRoman->convert($bbit, false);
+				$maxlnum = $this->_getStyledNumber($bbit, 'lower-roman');
 				$blt_width = $this->GetStringWidth($maxlnum . $this->list_number_suffix);
 				break;
 

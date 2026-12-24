@@ -54,6 +54,7 @@ class DecToOtherTest extends \Yoast\PHPUnitPolyfills\TestCases\TestCase
 	public function conversionProvider()
 	{
 		return [
+			[-14, 0x0AE6, '-૧૪'],
 			[1, 0x06F0, '۱'],
 			[4, 0x06F0, '۴'],
 			[5, 0x06F0, '۵'],
