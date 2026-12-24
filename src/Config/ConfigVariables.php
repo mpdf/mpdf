@@ -205,14 +205,18 @@ class ConfigVariables
 
 			// TABLE OF CONTENTS
 
-			// Specify whether to automatically generate ToC entries from h1 - h6 tags
+			// Specify whether to automatically generate ToC entries from h1 - h6 and figcaption tags
 			/*
 				Define arrays with e.g. the tag=>ToC-level
 				Remember ToC levels start at 0
 				(does not work inside tables)
-				Only the default ToC will be used if > 1 ToCs are defined for the document
-				H1 - H6 must be uppercase
+				The default ToC will be used if > 1 ToCs are defined for the document, unless a ToC name is specified
+				e.g. to generate a list of figures into <tocpagebreak name="Figures">
+				(a figcaption containing block elements such as <p> is not collected)
+				The name can be overridden for a single element, e.g. <figcaption toc-name="Maps">
+				H1 - H6 and FIGCAPTION must be uppercase
 				'h2toc' => array('H1'=>0, 'H2'=>1, 'H3'=>2),
+				'h2toc' => array('H1'=>0, 'FIGCAPTION'=>array('level'=>0, 'name'=>'Figures')),
 			*/
 			'h2toc' => [],
 
