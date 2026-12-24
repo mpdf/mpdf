@@ -77,15 +77,19 @@ class ColorConverterTest extends \Yoast\PHPUnitPolyfills\TestCases\TestCase
 			['rgb(66%, 80%, 20%)', "3\xa8\xcc3\x00\x00"],
 
 			['rgba(123, 147, 156, 0.55)', "5{\x93\x9c7\x00"],
+			['rgba(123, 147, 156, 55%)', "5{\x93\x9c7\x00"],
 
 			['cmyk(84, 74, 68, 74)', "4TJDJ\x00"],
 			['cmyka(46%, 20%, 88%, 22%, 0.6)', "6.\x14X\x16<"],
+			['cmyka(46%, 20%, 88%, 22%, 60%)', "6.\x14X\x16<"],
 
 			['device-cmyk(84, 74, 68, 74)', "4TJDJ\x00"],
 			['device-cmyka(46%, 20%, 88%, 22%, 0.33)', "6.\x14X\x16!"],
+			['device-cmyka(46%, 20%, 88%, 22%, 33%)', "6.\x14X\x16!"],
 
 			['hsl(123, 55%, 20%)', "3\x17O\x1a\x00\x00", 'hsl2rgb', 1, [23, 79, 26]],
 			['hsla(123, 55%, 20%, 0.25)', "5\x17O\x1a\x19\x00", 'hsl2rgb', 1, [23, 79, 26]],
+			['hsla(123, 55%, 20%, 25%)', "5\x17O\x1a\x19\x00", 'hsl2rgb', 1, [23, 79, 26]],
 			['hsl(66%, 80%, 20%)', "3T\\\n\x00\x00", 'hsl2rgb', 1, [84, 92, 10]],
 
 			// ['spot(PANTONE 534 EC, 100%, 85, 65, 47, 9)', "2\x00d\x00\x00\x00"], // move Mpdf::$spotColors to colorconverter for better testability
