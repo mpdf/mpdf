@@ -8,6 +8,7 @@ New features
 * Reduce memory usage by using array buffer (@jorrit #2151)
 * Add support for custom `AssetFetcher` via the service container (@splitbrain, #2165) 
 * AVIF images Support
+* `h2toc` can collect `<figcaption>` elements and add entries to a named table of contents, e.g. a list of figures (#2116)
 
 Bugfixes
 --------
