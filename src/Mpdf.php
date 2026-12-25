@@ -354,6 +354,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 	var $angle;
 
 	var $gradients;
+	var $gradientIds; // IDs in $gradients indexed by gradient definition
 
 	var $kwt_Reference;
 	var $kwt_BMoutlines;
@@ -1161,6 +1162,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 		$this->patterns = [];
 		$this->pageBackgrounds = [];
 		$this->gradients = [];
+		$this->gradientIds = [];
 
 		// internal flag - used both for writing HTMLHeaders/Footers and FixedPos block
 		$this->writingHTMLheader = false;
