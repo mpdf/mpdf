@@ -11,6 +11,7 @@ New features
 
 Bugfixes
 --------
+* Fixed the body background covering block backgrounds on the last page when inserting a table of contents (#2159)
 * Fix `TypeError` in `transformRotate` for non-numeric CSS transform values (#2056)
 * Fix `TypeError` with non-numeric `rotate` values like `none` or `90deg` on tables (@derrabus, #2178)
 * Small change to better support list-style-type on list items within tables
@@ -29,6 +30,8 @@ Bugfixes
 * Fixed undefined array key warning in `Tag\Br` when `<br>` is inside a later `dir`/`unicode-bidi` inline (#2240)
 * Fixed Adobe Acrobat page error with SVG/WMF Form XObjects: their resource dictionary no longer contains the Form XObjects themselves
 * Fixed `box-shadow` and `text-shadow` colours written without spaces after commas (minified `rgba(0,0,0,0.5)`) being split into invalid sizes and a `#888888` fallback colour
+* Fixed incorrect page breaks for table rows of different heights grouped with `page-break-before: avoid` or `page-break-after: avoid`
+* Fixed errors when painting a block border whose colour is `transparent` or not recognised (#1509, #1580)
 * Fixed undefined array key warning when rendering decomposed Vietnamese text (#2212)
 
 mPDF 8.2.x
