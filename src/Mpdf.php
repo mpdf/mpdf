@@ -19535,25 +19535,25 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 		$cell['border'] = $bd['bord'];
 		$cell['border_details']['R']['s'] = $bd['rs'];
 		$cell['border_details']['R']['w'] = $bd['rw'];
-		$cell['border_details']['R']['c'] = str_pad($bd['rca'], 6, "\x00");
+		$cell['border_details']['R']['c'] = $this->unpackBorderColor($bd['rca']);
 		$cell['border_details']['R']['style'] = trim($bd['rst']);
 		$cell['border_details']['R']['dom'] = $bd['rd'];
 
 		$cell['border_details']['L']['s'] = $bd['ls'];
 		$cell['border_details']['L']['w'] = $bd['lw'];
-		$cell['border_details']['L']['c'] = str_pad($bd['lca'], 6, "\x00");
+		$cell['border_details']['L']['c'] = $this->unpackBorderColor($bd['lca']);
 		$cell['border_details']['L']['style'] = trim($bd['lst']);
 		$cell['border_details']['L']['dom'] = $bd['ld'];
 
 		$cell['border_details']['T']['s'] = $bd['ts'];
 		$cell['border_details']['T']['w'] = $bd['tw'];
-		$cell['border_details']['T']['c'] = str_pad($bd['tca'], 6, "\x00");
+		$cell['border_details']['T']['c'] = $this->unpackBorderColor($bd['tca']);
 		$cell['border_details']['T']['style'] = trim($bd['tst']);
 		$cell['border_details']['T']['dom'] = $bd['td'];
 
 		$cell['border_details']['B']['s'] = $bd['bs'];
 		$cell['border_details']['B']['w'] = $bd['bw'];
-		$cell['border_details']['B']['c'] = str_pad($bd['bca'], 6, "\x00");
+		$cell['border_details']['B']['c'] = $this->unpackBorderColor($bd['bca']);
 		$cell['border_details']['B']['style'] = trim($bd['bst']);
 		$cell['border_details']['B']['dom'] = $bd['bd'];
 
@@ -19569,6 +19569,11 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 
 
 		return($cell);
+	}
+
+	private function unpackBorderColor($packedColor)
+	{
+		return ($packedColor !== '' && $packedColor[0] !== "\x00") ? str_pad($packedColor, 6, "\x00") : '';
 	}
 
 	////////////////////////TABLE CODE (from PDFTable)/////////////////////////////////////
@@ -21126,33 +21131,26 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 							}
 						}
 					} elseif (isset($details[$side]['style']) && ($details[$side]['style'] == 'ridge' || $details[$side]['style'] == 'groove' || $details[$side]['style'] == 'inset' || $details[$side]['style'] == 'outset')) {
+						$borderColor = !empty($details[$side]['c']) ? $details[$side]['c'] : $this->colorConverter->convert(0, $this->PDFAXwarnings);
 						if (!isset($details[$side]['overlay']) || !$details[$side]['overlay'] || $bSeparate) {
-							if ($details[$side]['c']) {
-								$this->SetDColor($details[$side]['c']);
-							} else {
-								$this->SetDColor($this->colorConverter->convert(0, $this->PDFAXwarnings));
-							}
+							$this->SetDColor($borderColor);
 							if ($details[$side]['style'] == 'outset' || $details[$side]['style'] == 'groove') {
-								$nc = $this->colorConverter->darken($details[$side]['c']);
+								$nc = $this->colorConverter->darken($borderColor);
 								$this->SetDColor($nc);
 							} elseif ($details[$side]['style'] == 'ridge' || $details[$side]['style'] == 'inset') {
-								$nc = $this->colorConverter->lighten($details[$side]['c']);
+								$nc = $this->colorConverter->lighten($borderColor);
 								$this->SetDColor($nc);
 							}
 							$this->Line($lx1 + $xadj, $ly1 + $yadj, $lx2 - $xadj2, $ly2 - $yadj2);
 						}
 						if ((isset($details[$side]['overlay']) && $details[$side]['overlay']) || $bSeparate) {
-							if ($details[$side]['c']) {
-								$this->SetDColor($details[$side]['c']);
-							} else {
-								$this->SetDColor($this->colorConverter->convert(0, $this->PDFAXwarnings));
-							}
+							$this->SetDColor($borderColor);
 							$doubleadj = ($this->LineWidth) / 3;
 							$this->SetLineWidth($this->LineWidth / 2);
 							$xadj3 = $yadj3 = $wadj3 = $hadj3 = 0;
 
 							if ($details[$side]['style'] == 'ridge' || $details[$side]['style'] == 'inset') {
-								$nc = $this->colorConverter->darken($details[$side]['c']);
+								$nc = $this->colorConverter->darken($borderColor);
 
 								if ($bSeparate && $cort == 'table') {
 									if ($side == 'T') {
@@ -21211,7 +21209,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 									$yadj3 = $this->LineWidth / 2;
 								}
 							} else {
-								$nc = $this->colorConverter->lighten($details[$side]['c']);
+								$nc = $this->colorConverter->lighten($borderColor);
 
 								if ($bSeparate && $cort == 'table') {
 									if ($side == 'T') {
@@ -25017,7 +25015,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 
 				$cba = unpack("A16dom/nbord/A1side/ns/dbw/a6ca/A10style/dx/dy/dw/dh/dmbl/dmbr/dmrt/dmrb/dmtl/dmtr/dmlt/dmlb/dcpd/dover/", $cbb);
 				$side = $cba['side'];
-				$color = str_pad($cba['ca'], 6, "\x00");
+				$color = $this->unpackBorderColor($cba['ca']);
 
 				$details = [];
 
