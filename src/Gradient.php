@@ -481,11 +481,11 @@ class Gradient
 		$s .= sprintf(' %.3F %.3F %.3F %.3F re W n', $x * Mpdf::SCALE, ($this->mpdf->h - $y) * Mpdf::SCALE, $w * Mpdf::SCALE, -$h * Mpdf::SCALE) . "\n";
 		$s .= sprintf(' %.3F 0 0 %.3F %.3F %.3F cm', $usew * Mpdf::SCALE, $useh * Mpdf::SCALE, $usex * Mpdf::SCALE, ($this->mpdf->h - ($usey + $useh)) * Mpdf::SCALE) . "\n";
 
-		$n = count($this->mpdf->gradients) + 1;
-		$this->mpdf->gradients[$n]['type'] = $type;
-		$this->mpdf->gradients[$n]['colorspace'] = $colorspace;
+		$gradient = [];
+		$gradient['type'] = $type;
+		$gradient['colorspace'] = $colorspace;
 		$trans = false;
-		$this->mpdf->gradients[$n]['is_mask'] = $is_mask;
+		$gradient['is_mask'] = $is_mask;
 		if ($is_mask) {
 			$trans = true;
 		}
@@ -534,11 +534,11 @@ class Gradient
 		for ($i = 0; $i < count($stops); $i++) {
 			// mPDF 5.3.74
 			if ($colorspace === 'CMYK') {
-				$this->mpdf->gradients[$n]['stops'][$i]['col'] = sprintf('%.3F %.3F %.3F %.3F', ord($stops[$i]['col'][1]) / 100, ord($stops[$i]['col'][2]) / 100, ord($stops[$i]['col'][3]) / 100, ord($stops[$i]['col'][4]) / 100);
+				$gradient['stops'][$i]['col'] = sprintf('%.3F %.3F %.3F %.3F', ord($stops[$i]['col'][1]) / 100, ord($stops[$i]['col'][2]) / 100, ord($stops[$i]['col'][3]) / 100, ord($stops[$i]['col'][4]) / 100);
 			} elseif ($colorspace === 'Gray') {
-				$this->mpdf->gradients[$n]['stops'][$i]['col'] = sprintf('%.3F', ord($stops[$i]['col'][1]) / 255);
+				$gradient['stops'][$i]['col'] = sprintf('%.3F', ord($stops[$i]['col'][1]) / 255);
 			} else {
-				$this->mpdf->gradients[$n]['stops'][$i]['col'] = sprintf('%.3F %.3F %.3F', ord($stops[$i]['col'][1]) / 255, ord($stops[$i]['col'][2]) / 255, ord($stops[$i]['col'][3]) / 255);
+				$gradient['stops'][$i]['col'] = sprintf('%.3F %.3F %.3F', ord($stops[$i]['col'][1]) / 255, ord($stops[$i]['col'][2]) / 255, ord($stops[$i]['col'][3]) / 255);
 			}
 			if (!isset($stops[$i]['opacity'])) {
 				$stops[$i]['opacity'] = 1;
@@ -547,7 +547,7 @@ class Gradient
 			} elseif ($stops[$i]['opacity'] < 1) {
 				$trans = true;
 			}
-			$this->mpdf->gradients[$n]['stops'][$i]['opacity'] = $stops[$i]['opacity'];
+			$gradient['stops'][$i]['opacity'] = $stops[$i]['opacity'];
 			// OFFSET
 			if ($i > 0 && $i < (count($stops) - 1)) {
 				if (!isset($stops[$i]['offset']) || (isset($stops[$i + 1]['offset']) && $stops[$i]['offset'] > $stops[$i + 1]['offset']) || $stops[$i]['offset'] < $stops[$i - 1]['offset']) {
@@ -566,26 +566,26 @@ class Gradient
 					}
 				}
 			}
-			$this->mpdf->gradients[$n]['stops'][$i]['offset'] = $stops[$i]['offset'];
+			$gradient['stops'][$i]['offset'] = $stops[$i]['offset'];
 		}
 
 		if ($repeat) {
-			$ns = count($this->mpdf->gradients[$n]['stops']);
+			$ns = count($gradient['stops']);
 			$offs = [];
 			for ($i = 0; $i < $ns; $i++) {
-				$offs[$i] = $this->mpdf->gradients[$n]['stops'][$i]['offset'];
+				$offs[$i] = $gradient['stops'][$i]['offset'];
 			}
 			$gp = 0;
 			$inside = true;
 			while ($inside) {
 				$gp++;
 				for ($i = 0; $i < $ns; $i++) {
-					$this->mpdf->gradients[$n]['stops'][($ns * $gp) + $i] = $this->mpdf->gradients[$n]['stops'][($ns * ($gp - 1)) + $i];
-					$tmp = $this->mpdf->gradients[$n]['stops'][($ns * ($gp - 1)) + ($ns - 1)]['offset'] + $offs[$i];
+					$gradient['stops'][($ns * $gp) + $i] = $gradient['stops'][($ns * ($gp - 1)) + $i];
+					$tmp = $gradient['stops'][($ns * ($gp - 1)) + ($ns - 1)]['offset'] + $offs[$i];
 					if ($tmp < 1) {
-						$this->mpdf->gradients[$n]['stops'][($ns * $gp) + $i]['offset'] = $tmp;
+						$gradient['stops'][($ns * $gp) + $i]['offset'] = $tmp;
 					} else {
-						$this->mpdf->gradients[$n]['stops'][($ns * $gp) + $i]['offset'] = 1;
+						$gradient['stops'][($ns * $gp) + $i]['offset'] = 1;
 						$inside = false;
 						break;
 					}
@@ -594,14 +594,18 @@ class Gradient
 		}
 
 		if ($trans) {
-			$this->mpdf->gradients[$n]['trans'] = true;
-			$s .= ' /TGS' . $n . ' gs ';
+			$gradient['trans'] = true;
 		}
 		if (!is_array($extend) || count($extend) < 1) {
 			$extend = ['true', 'true']; // These are supposed to be quoted - appear in PDF file as text
 		}
-		$this->mpdf->gradients[$n]['coords'] = $coords;
-		$this->mpdf->gradients[$n]['extend'] = $extend;
+		$gradient['coords'] = $coords;
+		$gradient['extend'] = $extend;
+
+		$n = $this->registerGradient($gradient);
+		if ($trans) {
+			$s .= ' /TGS' . $n . ' gs ';
+		}
 		//paint the gradient
 		$s .= '/Sh' . $n . ' sh ' . "\n";
 		//restore previous Graphic State
@@ -611,6 +615,53 @@ class Gradient
 		}
 
 		$this->writer->write($s);
+	}
+
+	/**
+	 * Coordinates are relative to the painted box, so boxes with the same gradient can share one definition
+	 *
+	 * @param array $gradient
+	 *
+	 * @return int Gradient ID
+	 */
+	private function registerGradient(array $gradient)
+	{
+		$n = count($this->mpdf->gradients) + 1;
+
+		// Image masks are referenced as the last gradient added
+		if (!$gradient['is_mask']) {
+			$key = $this->getGradientKey($gradient);
+			if (isset($this->mpdf->gradientIds[$key])) {
+				return $this->mpdf->gradientIds[$key];
+			}
+			$this->mpdf->gradientIds[$key] = $n;
+		}
+
+		$this->mpdf->gradients[$n] = $gradient;
+
+		return $n;
+	}
+
+	/**
+	 * Numbers are rounded to the precision used by BackgroundWriter::writeShaders()
+	 *
+	 * @param array $gradient
+	 *
+	 * @return string
+	 */
+	private function getGradientKey(array $gradient)
+	{
+		$key = [$gradient['type'], $gradient['colorspace'], implode(' ', $gradient['extend'])];
+
+		foreach ($gradient['coords'] as $coord) {
+			$key[] = sprintf('%.3F', $coord);
+		}
+
+		foreach ($gradient['stops'] as $stop) {
+			$key[] = sprintf('%s %.3F %.3F', $stop['col'], $stop['opacity'], $stop['offset']);
+		}
+
+		return implode('|', $key);
 	}
 
 	private function parseMozLinearGradient($m, $repeat)

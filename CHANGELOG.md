@@ -8,6 +8,7 @@ New features
 * Reduce memory usage by using array buffer (@jorrit #2151)
 * Add support for custom `AssetFetcher` via the service container (@splitbrain, #2165) 
 * AVIF images Support
+* Reduce PDF size by writing identical background gradients only once (e.g. gradients on table rows and cells)
 
 Bugfixes
 --------
