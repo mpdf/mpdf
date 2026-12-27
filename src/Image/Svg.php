@@ -3090,6 +3090,22 @@ class Svg
 		return $xml->saveXML();
 	}
 
+	private function findUseTarget($data, $id)
+	{
+		// Match the markup case-insensitively, but the fragment ID literally.
+		$id = '(?-i:' . preg_quote($id, '/') . ')';
+		$target = '<([a-zA-Z]*) [^>]*id\s*=\s*["\']' . $id . '["\']';
+		if (preg_match('/' . $target . '[^>]*\/>/si', $data, $m)) {
+			return $m[0];
+		}
+
+		if (preg_match('/' . $target . '[^>]*>.*?<\/\1>/si', $data, $m)) {
+			return $m[0];
+		}
+
+		return '';
+	}
+
 	/**
 	 * analise le svg et renvoie aux fonctions precedente our le traitement
 	 */
@@ -3171,16 +3187,7 @@ class Svg
 			// <USE>
 			preg_match_all('/<use( [^>]*)xlink:href\s*=\s*["\']#([^>]*?)["\']([^>]*)\/>/si', $data, $links);
 			for ($i = 0; $i < count($links[0]); $i++) {
-				// Get the item to use from defs
-				$insert = '';
-				if (preg_match('/<([a-zA-Z]*) [^>]*id\s*=\s*["\']' . $links[2][$i] . '["\'][^>]*\/>/si', $data, $m)) {
-					$insert = $m[0];
-				}
-				if (!$insert && preg_match('/<([a-zA-Z]*) [^>]*id\s*=\s*["\']' . $links[2][$i] . '["\']/si', $data, $m)) {
-					if (preg_match('/<' . $m[1] . '[^>]*id\s*=\s*["\']' . $links[2][$i] . '["\'][^>]*>.*?<\/' . $m[1] . '>/si', $data, $m)) {
-						$insert = $m[0];
-					}
-				}
+				$insert = $this->findUseTarget($data, $links[2][$i]);
 
 				if ($insert) {
 					$inners = $links[1][$i] . ' ' . $links[3][$i];
@@ -3218,26 +3225,16 @@ class Svg
 							$inners .= ' transform="translate(' . $x . ', ' . $y . ')"';
 						}
 					}
-				}
 
-				$replacement = '<g ' . $inners . '>' . $insert . '</g>';
-				$data = preg_replace('/' . preg_quote($links[0][$i], '/') . '/is', $replacement, $data);
+					$replacement = '<g ' . $inners . '>' . $insert . '</g>';
+					$data = str_replace($links[0][$i], $replacement, $data);
+				}
 			}
 
 			preg_match_all('/<use( [^>]*)xlink:href\s*=\s*["\']#([^>]*?)["\']([^>]*)>\s*<\/use>/si', $data, $links);
 			for ($i = 0; $i < count($links[0]); $i++) {
 
-				// Get the item to use from defs
-				$insert = '';
-				if (preg_match('/<([a-zA-Z]*) [^>]*id\s*=\s*["\']' . $links[2][$i] . '["\'][^>]*\/>/si', $data, $m)) {
-					$insert = $m[0];
-				}
-
-				if (!$insert && preg_match('/<([a-zA-Z]*) [^>]*id\s*=\s*["\']' . $links[2][$i] . '["\']/si', $data, $m)) {
-					if (preg_match('/<' . $m[1] . '[^>]*id\s*=\s*["\']' . $links[2][$i] . '["\'][^>]*>.*?<\/' . $m[1] . '>/si', $data, $m)) {
-						$insert = $m[0];
-					}
-				}
+				$insert = $this->findUseTarget($data, $links[2][$i]);
 
 				if ($insert) {
 					$inners = $links[1][$i] . ' ' . $links[3][$i];
@@ -3274,7 +3271,7 @@ class Svg
 					}
 
 					$replacement = '<g ' . $inners . '>' . $insert . '</g>';
-					$data = preg_replace('/' . preg_quote($links[0][$i], '/') . '/is', $replacement, $data);
+					$data = str_replace($links[0][$i], $replacement, $data);
 				}
 			}
 		}
