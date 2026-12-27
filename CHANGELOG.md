@@ -34,6 +34,7 @@ Bugfixes
 * Fixed incorrect page breaks for table rows of different heights grouped with `page-break-before: avoid` or `page-break-after: avoid`
 * Fixed errors when painting a block border whose colour is `transparent` or not recognised (#1509, #1580)
 * Fixed `Invalid color input` exception when painting table borders with `inset`, `outset`, `groove`, or `ridge` styles and a `transparent` or unrecognised colour (#1357)
+* Fixed "Trying to access array offset on int" warnings for cells with `colspan` or `rowspan` in tables with collapsed borders and `packTableData` enabled (#1855)
 
 mPDF 8.2.x
 ===========================
