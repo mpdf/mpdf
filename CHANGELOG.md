@@ -8,6 +8,7 @@ New features
 * Reduce memory usage by using array buffer (@jorrit #2151)
 * Add support for custom `AssetFetcher` via the service container (@splitbrain, #2165) 
 * AVIF images Support
+* Reduce PDF size by writing identical background gradients only once (e.g. gradients on table rows and cells)
 
 Bugfixes
 --------
@@ -32,6 +33,7 @@ Bugfixes
 * Fixed `box-shadow` and `text-shadow` colours written without spaces after commas (minified `rgba(0,0,0,0.5)`) being split into invalid sizes and a `#888888` fallback colour
 * Fixed incorrect page breaks for table rows of different heights grouped with `page-break-before: avoid` or `page-break-after: avoid`
 * Fixed errors when painting a block border whose colour is `transparent` or not recognised (#1509, #1580)
+* Fixed `Invalid color input` exception when painting table borders with `inset`, `outset`, `groove`, or `ridge` styles and a `transparent` or unrecognised colour (#1357)
 * Fixed division by zero error for a table with a negative bottom margin when no space is left on the page (#1615)
 
 mPDF 8.2.x
