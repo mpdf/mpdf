@@ -3095,6 +3095,10 @@ class Svg
 	 */
 	function ImageSVG($data)
 	{
+		// Entities are declared in the DOCTYPE, which the next step removes, so collect them first.
+		// Values referring to other entities or markup are skipped to rule out exponential expansion.
+		preg_match_all('/<!ENTITY\s+([a-z_:][\w.:-]*)\s+(["\'])([^&<]{0,256}?)\2\s*>/i', $data, $ent);
+
 		$data = preg_replace('/^.*?<svg([> ])/is', '<svg\\1', $data); // mPDF 5.7.4
 		$data = preg_replace('/<!--.*?-->/is', '', $data); // mPDF 5.7.4
 
@@ -3113,13 +3117,9 @@ class Svg
 		$last_svg_fontdefw = ''; // mPDF 6
 		$last_svg_fontstyle = ''; // mPDF 6
 
-		if (preg_match('/<!ENTITY/si', $data)) {
-			// Get User-defined entities
-			preg_match_all('/<!ENTITY\s+([a-z]+)\s+\"(.*?)\">/si', $data, $ent);
-			// Replace entities
-			for ($i = 0; $i < count($ent[0]); $i++) {
-				$data = preg_replace('/&' . preg_quote($ent[1][$i], '/') . ';/is', $ent[2][$i], $data);
-			}
+		// Replace User-defined entities
+		for ($i = 0; $i < count($ent[0]); $i++) {
+			$data = str_replace('&' . $ent[1][$i] . ';', $ent[3][$i], $data);
 		}
 
 		if (preg_match('/xlink:href\s*=/si', $data)) {

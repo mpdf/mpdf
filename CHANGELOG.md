@@ -11,6 +11,7 @@ New features
 
 Bugfixes
 --------
+* Fixed SVG images with entities declared in the DOCTYPE, such as Adobe Illustrator exports, failing with a division by zero (#1686)
 * Fixed the body background covering block backgrounds on the last page when inserting a table of contents (#2159)
 * Fix `TypeError` in `transformRotate` for non-numeric CSS transform values (#2056)
 * Fix `TypeError` with non-numeric `rotate` values like `none` or `90deg` on tables (@derrabus, #2178)
