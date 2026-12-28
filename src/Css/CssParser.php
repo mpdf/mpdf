@@ -98,6 +98,12 @@ class CssParser
 	 */
 	private $usedClassNames = [];
 
+	/** @var int Source order across successive stylesheets */
+	private $classRuleNumber = 0;
+
+	/** @var array Last rule setting each normalized property of a class selector */
+	private $classPropertyOrder = [];
+
 	/**
 	 * @var int Maximum number of classes found in a single selector
 	 */
@@ -202,6 +208,12 @@ class CssParser
 		return array_keys($this->usedClassNames);
 	}
 
+	/** @internal */
+	public function getClassPropertyOrder($selector)
+	{
+		return isset($this->classPropertyOrder[$selector]) ? $this->classPropertyOrder[$selector] : [];
+	}
+
 	/**
 	 * @return int
 	 */
@@ -269,6 +281,13 @@ class CssParser
 
 		if ($level === 1) {
 			$tag = $this->selectorParser->parseSimpleSelector($tags);
+			if ($tag && strpos($tag, 'CLASS>>') !== false) {
+				++$this->classRuleNumber;
+				foreach ($classProperties as $property => $value) {
+					$this->classPropertyOrder[$tag][$property] = $this->classRuleNumber;
+				}
+			}
+
 			if ($tag && isset($this->css[$tag])) {
 				$this->css[$tag] = Arrays::uniqueRecursiveMerge($this->css[$tag], $classProperties);
 			} elseif ($tag) {

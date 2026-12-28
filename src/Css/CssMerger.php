@@ -506,22 +506,7 @@ class CssMerger
 			}
 		}
 
-		// STYLESHEET CLASS e.g. .smallone{}  .redletter{}
-		foreach ($classes as $class) {
-			$zp = [];
-			if (!empty($this->cssManager->CSS['CLASS>>' . $class])) {
-				$zp = $this->cssManager->CSS['CLASS>>' . $class];
-			}
-
-			if ($tag === 'TD' || $tag === 'TH') {
-				$this->setDominanceFromProperties($zp, 9);
-			}
-
-			if (is_array($zp)) {
-				$this->cssProperties = array_merge($this->cssProperties, $zp);
-				$this->mergeBorderProperties($zp);
-			}
-		}
+		$this->mergeClassSelectors($tag, $classes, 'CLASS>>');
 
 		// STYLESHEET nth-child SELECTOR e.g. tr:nth-child(odd)  td:nth-child(2n+1)
 		if ($tag === 'TR' || $tag === 'TD' || $tag === 'TH') {
@@ -615,6 +600,43 @@ class CssMerger
 	}
 
 	/**
+	 * Class combinations already run from least to most specific. Within each
+	 * group, replay the matching properties in the order they were declared.
+	 */
+	private function mergeClassSelectors($tag, $classes, $prefix)
+	{
+		$groups = [];
+		foreach ($classes as $class) {
+			$selector = $prefix . $class;
+			if (!empty($this->cssManager->CSS[$selector])) {
+				$groups[substr_count($class, '.')][] = $selector;
+			}
+		}
+
+		$dominance = ($tag === 'TD' || $tag === 'TH') ? 9 : false;
+		foreach ($groups as $selectors) {
+			if (count($selectors) === 1) {
+				$properties = $this->cssManager->CSS[$selectors[0]];
+				$this->setMergedCss($properties, false, $dominance);
+				continue;
+			}
+
+			$rules = [];
+			foreach ($selectors as $selector) {
+				$order = $this->cssManager->getClassPropertyOrder($selector);
+				foreach ($this->cssManager->CSS[$selector] as $property => $value) {
+					$position = isset($order[$property]) ? $order[$property] : 0;
+					$rules[$position][$property] = $value;
+				}
+			}
+			ksort($rules);
+			foreach ($rules as $properties) {
+				$this->setMergedCss($properties, false, $dominance);
+			}
+		}
+	}
+
+	/**
 	 * Merge tag specific selectors (Tag.Class, Tag#ID, etc.).
 	 *
 	 * @param string $tag HTML tag
@@ -625,22 +647,7 @@ class CssMerger
 	 */
 	protected function mergeTagSpecificSelectors($tag, $attr, $classes, $languageCode)
 	{
-		// STYLESHEET CLASS e.g. p.smallone{}  div.redletter{}
-		foreach ($classes as $class) {
-			$zp = [];
-			if (!empty($this->cssManager->CSS[$tag . '>>CLASS>>' . $class])) {
-				$zp = $this->cssManager->CSS[$tag . '>>CLASS>>' . $class];
-			}
-
-			if ($tag === 'TD' || $tag === 'TH') {
-				$this->setDominanceFromProperties($zp, 9);
-			}
-
-			if (is_array($zp)) {
-				$this->cssProperties = array_merge($this->cssProperties, $zp);
-				$this->mergeBorderProperties($zp);
-			}
-		}
+		$this->mergeClassSelectors($tag, $classes, $tag . '>>CLASS>>');
 
 		// STYLESHEET LANG e.g. [lang=fr]{} or :lang(fr)
 		if (isset($attr['LANG'])) {
