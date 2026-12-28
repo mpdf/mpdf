@@ -354,6 +354,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 	var $angle;
 
 	var $gradients;
+	var $gradientIds; // IDs in $gradients indexed by gradient definition
 
 	var $kwt_Reference;
 	var $kwt_BMoutlines;
@@ -1161,6 +1162,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 		$this->patterns = [];
 		$this->pageBackgrounds = [];
 		$this->gradients = [];
+		$this->gradientIds = [];
 
 		// internal flag - used both for writing HTMLHeaders/Footers and FixedPos block
 		$this->writingHTMLheader = false;
@@ -2013,19 +2015,20 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 
 		/* -- END COLUMNS -- */
 
-		// BODY Backgrounds
-		$s = '';
+		// Inserting a TOC calls AddPage(), which already paints the last content page's backgrounds.
+		$hasTOC = $this->tableOfContents->TOCmark || count($this->tableOfContents->m_TOC);
+		if (!$hasTOC) {
+			$s = $this->PrintBodyBackgrounds();
+			$s .= $this->PrintPageBackgrounds();
 
-		$s .= $this->PrintBodyBackgrounds();
-		$s .= $this->PrintPageBackgrounds();
+			$this->pages[$this->page] = preg_replace(
+				'/(___BACKGROUND___PATTERNS' . $this->uniqstr . ')/',
+				"\n" . $s . "\n" . '\\1',
+				$this->pages[$this->page]
+			);
 
-		$this->pages[$this->page] = preg_replace(
-			'/(___BACKGROUND___PATTERNS' . $this->uniqstr . ')/',
-			"\n" . $s . "\n" . '\\1',
-			$this->pages[$this->page]
-		);
-
-		$this->pageBackgrounds = [];
+			$this->pageBackgrounds = [];
+		}
 
 		if ($this->visibility != 'visible') {
 			$this->SetVisibility('visible');
@@ -2039,7 +2042,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 			$this->InFooter = false;
 		}
 
-		if ($this->tableOfContents->TOCmark || count($this->tableOfContents->m_TOC)) {
+		if ($hasTOC) {
 			$this->tableOfContents->insertTOC();
 		}
 
@@ -16696,6 +16699,10 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 	function _setBorderLine($b, $k = 1)
 	{
 		$this->SetLineWidth($b['w'] / $k);
+		if (!$b['c']) {
+			$this->SetDColor($this->colorConverter->convert(0, $this->PDFAXwarnings));
+			return;
+		}
 		$this->SetDColor($b['c']);
 		if ($b['c'][0] == 5) { // RGBa
 			$this->SetAlpha(ord($b['c'][4]) / 100, 'Normal', false, 'S'); // mPDF 5.7.2
@@ -19575,25 +19582,25 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 		$cell['border'] = $bd['bord'];
 		$cell['border_details']['R']['s'] = $bd['rs'];
 		$cell['border_details']['R']['w'] = $bd['rw'];
-		$cell['border_details']['R']['c'] = str_pad($bd['rca'], 6, "\x00");
+		$cell['border_details']['R']['c'] = $this->unpackBorderColor($bd['rca']);
 		$cell['border_details']['R']['style'] = trim($bd['rst']);
 		$cell['border_details']['R']['dom'] = $bd['rd'];
 
 		$cell['border_details']['L']['s'] = $bd['ls'];
 		$cell['border_details']['L']['w'] = $bd['lw'];
-		$cell['border_details']['L']['c'] = str_pad($bd['lca'], 6, "\x00");
+		$cell['border_details']['L']['c'] = $this->unpackBorderColor($bd['lca']);
 		$cell['border_details']['L']['style'] = trim($bd['lst']);
 		$cell['border_details']['L']['dom'] = $bd['ld'];
 
 		$cell['border_details']['T']['s'] = $bd['ts'];
 		$cell['border_details']['T']['w'] = $bd['tw'];
-		$cell['border_details']['T']['c'] = str_pad($bd['tca'], 6, "\x00");
+		$cell['border_details']['T']['c'] = $this->unpackBorderColor($bd['tca']);
 		$cell['border_details']['T']['style'] = trim($bd['tst']);
 		$cell['border_details']['T']['dom'] = $bd['td'];
 
 		$cell['border_details']['B']['s'] = $bd['bs'];
 		$cell['border_details']['B']['w'] = $bd['bw'];
-		$cell['border_details']['B']['c'] = str_pad($bd['bca'], 6, "\x00");
+		$cell['border_details']['B']['c'] = $this->unpackBorderColor($bd['bca']);
 		$cell['border_details']['B']['style'] = trim($bd['bst']);
 		$cell['border_details']['B']['dom'] = $bd['bd'];
 
@@ -19609,6 +19616,11 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 
 
 		return($cell);
+	}
+
+	private function unpackBorderColor($packedColor)
+	{
+		return ($packedColor !== '' && $packedColor[0] !== "\x00") ? str_pad($packedColor, 6, "\x00") : '';
 	}
 
 	////////////////////////TABLE CODE (from PDFTable)/////////////////////////////////////
@@ -21166,33 +21178,26 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 							}
 						}
 					} elseif (isset($details[$side]['style']) && ($details[$side]['style'] == 'ridge' || $details[$side]['style'] == 'groove' || $details[$side]['style'] == 'inset' || $details[$side]['style'] == 'outset')) {
+						$borderColor = !empty($details[$side]['c']) ? $details[$side]['c'] : $this->colorConverter->convert(0, $this->PDFAXwarnings);
 						if (!isset($details[$side]['overlay']) || !$details[$side]['overlay'] || $bSeparate) {
-							if ($details[$side]['c']) {
-								$this->SetDColor($details[$side]['c']);
-							} else {
-								$this->SetDColor($this->colorConverter->convert(0, $this->PDFAXwarnings));
-							}
+							$this->SetDColor($borderColor);
 							if ($details[$side]['style'] == 'outset' || $details[$side]['style'] == 'groove') {
-								$nc = $this->colorConverter->darken($details[$side]['c']);
+								$nc = $this->colorConverter->darken($borderColor);
 								$this->SetDColor($nc);
 							} elseif ($details[$side]['style'] == 'ridge' || $details[$side]['style'] == 'inset') {
-								$nc = $this->colorConverter->lighten($details[$side]['c']);
+								$nc = $this->colorConverter->lighten($borderColor);
 								$this->SetDColor($nc);
 							}
 							$this->Line($lx1 + $xadj, $ly1 + $yadj, $lx2 - $xadj2, $ly2 - $yadj2);
 						}
 						if ((isset($details[$side]['overlay']) && $details[$side]['overlay']) || $bSeparate) {
-							if ($details[$side]['c']) {
-								$this->SetDColor($details[$side]['c']);
-							} else {
-								$this->SetDColor($this->colorConverter->convert(0, $this->PDFAXwarnings));
-							}
+							$this->SetDColor($borderColor);
 							$doubleadj = ($this->LineWidth) / 3;
 							$this->SetLineWidth($this->LineWidth / 2);
 							$xadj3 = $yadj3 = $wadj3 = $hadj3 = 0;
 
 							if ($details[$side]['style'] == 'ridge' || $details[$side]['style'] == 'inset') {
-								$nc = $this->colorConverter->darken($details[$side]['c']);
+								$nc = $this->colorConverter->darken($borderColor);
 
 								if ($bSeparate && $cort == 'table') {
 									if ($side == 'T') {
@@ -21251,7 +21256,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 									$yadj3 = $this->LineWidth / 2;
 								}
 							} else {
-								$nc = $this->colorConverter->lighten($details[$side]['c']);
+								$nc = $this->colorConverter->lighten($borderColor);
 
 								if ($bSeparate && $cort == 'table') {
 									if ($side == 'T') {
@@ -22226,10 +22231,9 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 					$pagebreaklookaheadheight = $h;
 					while (isset($table['pagebreak-before']) && isset($table['pagebreak-before'][$i + $pagebreaklookahead]) && $table['pagebreak-before'][$i + $pagebreaklookahead] == 'avoid') {
 						// pagebreak-after is mapped to pagebreak-before on i+1 in Tags/Tr.php
-						$pagebreaklookahead++;
 						list($y2, $h2) = $this->_tableGetHeight($table, $i + $pagebreaklookahead, $j);
 						$pagebreaklookaheadheight += $h2;
-
+						$pagebreaklookahead++;
 					}
 					// corner case: if the pagelookahead is bigger than the pagesize, we break anyway, so fill up the page
 					if ($pagebreaklookaheadheight + $extra > $pagetrigger + 0.001) {
@@ -25058,7 +25062,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 
 				$cba = unpack("A16dom/nbord/A1side/ns/dbw/a6ca/A10style/dx/dy/dw/dh/dmbl/dmbr/dmrt/dmrb/dmtl/dmtr/dmlt/dmlb/dcpd/dover/", $cbb);
 				$side = $cba['side'];
-				$color = str_pad($cba['ca'], 6, "\x00");
+				$color = $this->unpackBorderColor($cba['ca']);
 
 				$details = [];
 
