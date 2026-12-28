@@ -6852,9 +6852,11 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 			} else {
 				$CJKoverflow = false;
 			}
-			if ($justifyLast && !$nb_spaces) {
-				// a single word is not stretched, except in scripts without spaces: Thai to Myanmar, Khmer and CJK
-				$justifyLast = preg_match('/[\x{0E00}-\x{109F}\x{1780}-\x{17FF}' . $this->pregCJKchars . ']/u', implode('', $content));
+			if ($justifyLast && $dottab !== false) {
+				$justifyLast = false; // the dots fill the line
+			} elseif ($justifyLast && !$nb_spaces) {
+				// a single word is not stretched, except in Thai to Myanmar, Khmer and CJK, which are spaced by character
+				$justifyLast = $nb_carac > 1 && preg_match('/[\x{0E00}-\x{109F}\x{1780}-\x{17FF}' . $this->pregCJKchars . ']/u', implode('', $content));
 			}
 			if ((((($contentWidth + $lastitalic) > $maxWidth) && ($content[(count($chunkorder) - 1)] != ' ') ) ||
 				(!$endofblock && $align == 'J' && ($next == 'image' || $next == 'select' || $next == 'input' || $next == 'textarea' || ($next == 'br' && $this->justifyB4br))) ||
