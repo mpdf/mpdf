@@ -22,6 +22,18 @@ class Issue2189Test extends \Yoast\PHPUnitPolyfills\TestCases\TestCase
 		$this->assertTrue($lines[2]['spaced']);
 	}
 
+	public function testSingleWordIsNotStretched()
+	{
+		$this->assertFalse($this->isLetterSpaced('Word'));
+		$this->assertFalse($this->isLetterSpaced('W'));
+		$this->assertTrue($this->isLetterSpaced('Two words'));
+	}
+
+	public function testCjkLineWithoutSpacesIsJustified()
+	{
+		$this->assertTrue($this->isLetterSpaced('漢字仮名交文', ['mode' => '+aCJK', 'autoScriptToLang' => true, 'autoLangToFont' => true]));
+	}
+
 	public function testAutoKeepsLastLineUnjustified()
 	{
 		$lines = $this->renderLines('text-align: justify; text-align-last: auto');
@@ -71,6 +83,15 @@ class Issue2189Test extends \Yoast\PHPUnitPolyfills\TestCases\TestCase
 
 		$this->assertGreaterThan($end[2]['x'], $start[2]['x']);
 		$this->assertLessThanOrEqual($end[0]['x'], $end[2]['x']);
+	}
+
+	private function isLetterSpaced($text, array $config = [])
+	{
+		$mpdf = new \Mpdf\Mpdf($config);
+		$mpdf->SetCompression(false);
+		$mpdf->WriteHTML('<p style="text-align-last: justify">' . $text . '</p>');
+
+		return preg_match('/[1-9][\d.]* Tc/', $mpdf->OutputBinaryData()) === 1;
 	}
 
 	private function renderLines($style, $suffix = '', $parentStyle = '', $dir = 'ltr')
