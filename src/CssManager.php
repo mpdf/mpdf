@@ -175,6 +175,12 @@ class CssManager
 		return $this->cssParser->getUsedClassNames();
 	}
 
+	/** @internal */
+	public function getClassPropertyOrder($selector)
+	{
+		return $this->cssParser->getClassPropertyOrder($selector);
+	}
+
 	public function getMaxClassDepth()
 	{
 		return $this->cssParser->getMaxClassDepth();
