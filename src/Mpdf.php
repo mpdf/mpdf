@@ -6852,9 +6852,13 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 			} else {
 				$CJKoverflow = false;
 			}
+			if ($justifyLast && !$nb_spaces) {
+				// a single word is not stretched, except in scripts without spaces: Thai to Myanmar, Khmer and CJK
+				$justifyLast = preg_match('/[\x{0E00}-\x{109F}\x{1780}-\x{17FF}' . $this->pregCJKchars . ']/u', implode('', $content));
+			}
 			if ((((($contentWidth + $lastitalic) > $maxWidth) && ($content[(count($chunkorder) - 1)] != ' ') ) ||
 				(!$endofblock && $align == 'J' && ($next == 'image' || $next == 'select' || $next == 'input' || $next == 'textarea' || ($next == 'br' && $this->justifyB4br))) ||
-				($justifyLast && ($nb_spaces || preg_match('/[' . $this->pregCJKchars . ']/u', implode('', $content))))) && !($CJKoverflow && $this->allowCJKoverflow)) {
+				$justifyLast) && !($CJKoverflow && $this->allowCJKoverflow)) {
 				// WORD SPACING
 				list($jcharspacing, $jws, $jkashida) = $this->GetJspacing($nb_carac, $nb_spaces, ($maxWidth - $lastitalic - $contentWidth - $WidthCorrection - (($this->cMarginL + $this->cMarginR) * Mpdf::SCALE) - ($paddingL + $paddingR + (($fpaddingL + $fpaddingR) * Mpdf::SCALE) )), $inclCursive, $cOTLdata);
 			} /* -- CJK-FONTS -- */ elseif ($this->checkCJK && $align == 'J' && $CJKoverflow && $this->allowCJKoverflow && $this->CJKforceend) {

@@ -29,9 +29,13 @@ class Issue2189Test extends \Yoast\PHPUnitPolyfills\TestCases\TestCase
 		$this->assertTrue($this->isLetterSpaced('Two words'));
 	}
 
-	public function testCjkLineWithoutSpacesIsJustified()
+	public function testLineInScriptWithoutSpacesIsJustified()
 	{
-		$this->assertTrue($this->isLetterSpaced('漢字仮名交文', ['mode' => '+aCJK', 'autoScriptToLang' => true, 'autoLangToFont' => true]));
+		$config = ['mode' => '+aCJK', 'autoScriptToLang' => true, 'autoLangToFont' => true];
+
+		foreach (['漢字仮名交文', 'ภาษาไทย', 'ພາສາລາວ', 'ភាសាខ្មែរ', 'မြန်မာစာ', 'བོད་ཡིག'] as $text) {
+			$this->assertTrue($this->isLetterSpaced($text, $config), $text);
+		}
 	}
 
 	public function testAutoKeepsLastLineUnjustified()
