@@ -14094,6 +14094,9 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 			if (isset($p['TEXT-ALIGN'])) {
 				$css .= 'text-align: ' . strtolower($p['TEXT-ALIGN']) . '; ';
 			}
+			if (isset($p['TEXT-ALIGN-LAST'])) {
+				$css .= 'text-align-last: ' . strtolower($p['TEXT-ALIGN-LAST']) . '; ';
+			}
 			if (isset($p['TEXT-TRANSFORM'])) {
 				$css .= 'text-transform: ' . strtolower($p['TEXT-TRANSFORM']) . '; ';
 			}

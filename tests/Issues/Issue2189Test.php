@@ -86,6 +86,16 @@ class Issue2189Test extends \Yoast\PHPUnitPolyfills\TestCases\TestCase
 		$this->assertGreaterThan($lines[0]['x'], $lines[2]['x']);
 	}
 
+	public function testPositionedBlockIsAligned()
+	{
+		foreach (['absolute', 'fixed'] as $position) {
+			$lines = $this->renderLines('', '', 'position: ' . $position . '; width: 150mm; text-align-last: right');
+
+			$this->assertCount(4, $lines);
+			$this->assertGreaterThan($lines[0]['x'], $lines[3]['x'], $position);
+		}
+	}
+
 	public function testEndIsLeftInRtlBlocks()
 	{
 		$start = $this->renderLines('text-align-last: start', '', '', 'rtl');
