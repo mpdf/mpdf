@@ -15,6 +15,7 @@ Bugfixes
 * Security: `@import` rules are only read inside `<style>` blocks, each stylesheet is parsed on its own and loaded once
 * Security: link targets are no longer tested against the file system and an `orig_src` attribute in the markup is ignored
 * Security: SVG entity and `<use>` expansion stops when the image source would grow beyond 5 MB, preventing memory exhaustion
+* Security: `colspan` is limited to 1000, `rowspan` to 65534 and one cell to 100000 spanned cells, preventing memory exhaustion
 
 mPDF 8.3.x
 ===========================
