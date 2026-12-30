@@ -1,3 +1,14 @@
+mPDF 8.4.x
+===========================
+
+New features
+------------
+* Reduce PDF size by writing identical background gradients only once (e.g. gradients on table rows and cells)
+
+Bugfixes
+--------
+* Fixed `Invalid color input` exception when painting table borders with `inset`, `outset`, `groove`, or `ridge` styles and a `transparent` or unrecognised colour (#1357)
+
 mPDF 8.3.x
 ===========================
 
@@ -8,7 +19,6 @@ New features
 * Reduce memory usage by using array buffer (@jorrit #2151)
 * Add support for custom `AssetFetcher` via the service container (@splitbrain, #2165) 
 * AVIF images Support
-* Reduce PDF size by writing identical background gradients only once (e.g. gradients on table rows and cells)
 
 Bugfixes
 --------
@@ -33,7 +43,6 @@ Bugfixes
 * Fixed `box-shadow` and `text-shadow` colours written without spaces after commas (minified `rgba(0,0,0,0.5)`) being split into invalid sizes and a `#888888` fallback colour
 * Fixed incorrect page breaks for table rows of different heights grouped with `page-break-before: avoid` or `page-break-after: avoid`
 * Fixed errors when painting a block border whose colour is `transparent` or not recognised (#1509, #1580)
-* Fixed `Invalid color input` exception when painting table borders with `inset`, `outset`, `groove`, or `ridge` styles and a `transparent` or unrecognised colour (#1357)
 * Security: inline object attributes are unserialized with `allowed_classes` disabled (PHP 7.0+), preventing PHP object injection
 * Security: the internal object marker can no longer be forged from text set in a core font or from `<tts>`, `<ttz>` and `<tta>` content
 * Security: stream wrappers are checked again after path resolution, closing a `phar://` blacklist bypass
