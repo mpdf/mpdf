@@ -96,6 +96,21 @@ class Issue2189Test extends \Yoast\PHPUnitPolyfills\TestCases\TestCase
 		}
 	}
 
+	public function testJustifyKeepsTheWidthOfAPositionedBlock()
+	{
+		foreach (['absolute', 'fixed'] as $position) {
+			foreach (['right: 30mm', 'left: 30mm'] as $offset) {
+				$style = 'position: ' . $position . '; ' . $offset . '; background-color: #ff0000; ';
+				$expected = $this->renderBox('<div style="' . $style . '">Two words</div>');
+
+				$this->assertCount(3, $expected);
+				$this->assertSame($expected, $this->renderBox('<div style="' . $style . 'text-align-last: justify">Two words</div>'));
+				$this->assertSame($expected, $this->renderBox('<div style="' . $style . '"><p style="text-align-last: justify">Two words</p></div>'));
+				$this->assertSame($expected, $this->renderBox('<style>body { text-align-last: justify }</style><div style="' . $style . '">Two words</div>'));
+			}
+		}
+	}
+
 	public function testEndIsLeftInRtlBlocks()
 	{
 		$start = $this->renderLines('text-align-last: start', '', '', 'rtl');
@@ -112,6 +127,17 @@ class Issue2189Test extends \Yoast\PHPUnitPolyfills\TestCases\TestCase
 		$mpdf->WriteHTML('<p style="text-align-last: justify">' . $text . '</p>');
 
 		return preg_match('/[1-9][\d.]* Tc/', $mpdf->OutputBinaryData()) === 1;
+	}
+
+	private function renderBox($html)
+	{
+		$mpdf = new \Mpdf\Mpdf();
+		$mpdf->SetCompression(false);
+		$mpdf->WriteHTML($html);
+
+		preg_match('/([\d.]+) ([\d.]+) ([\d.]+) -[\d.]+ re/', $mpdf->OutputBinaryData(), $match);
+
+		return array_slice($match, 1);
 	}
 
 	private function renderLines($style, $suffix = '', $parentStyle = '', $dir = 'ltr')

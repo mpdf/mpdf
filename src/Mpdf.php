@@ -6894,6 +6894,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 
 			$empty = $maxWidth - $lastitalic - $WidthCorrection - $contentWidth - (($this->cMarginL + $this->cMarginR) * Mpdf::SCALE) - ($paddingL + $paddingR + (($fpaddingL + $fpaddingR) * Mpdf::SCALE) );
 
+			$natural = $empty / Mpdf::SCALE;
 
 			$empty -= ($jcharspacing * ($nb_carac - 1)); // mPDF 6 nb_carac MINUS 1
 			$empty -= ($jws * $nb_spaces);
@@ -6902,8 +6903,10 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 			$empty /= Mpdf::SCALE;
 
 			if (!$is_table) {
-				$this->maxPosR = max($this->maxPosR, ($this->w - $this->rMargin - $this->blk[$this->blklvl]['outer_right_margin'] - $empty));
-				$this->maxPosL = min($this->maxPosL, ($this->lMargin + $this->blk[$this->blklvl]['outer_left_margin'] + $empty));
+				// a positioned block without a width is sized from these, so a stretched last line counts unstretched
+				$unused = $justifyLast ? max($natural, $empty) : $empty;
+				$this->maxPosR = max($this->maxPosR, ($this->w - $this->rMargin - $this->blk[$this->blklvl]['outer_right_margin'] - $unused));
+				$this->maxPosL = min($this->maxPosL, ($this->lMargin + $this->blk[$this->blklvl]['outer_left_margin'] + $unused));
 			}
 
 			$arraysize = count($chunkorder);
