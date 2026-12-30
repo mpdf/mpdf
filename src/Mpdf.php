@@ -4763,6 +4763,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 				|| ($this->y + $h > $this->PageBreakTrigger)
 				|| (
 					$this->y + ($h * 2) + $bottom > $this->PageBreakTrigger
+						&& ($h * 2) + $bottom <= $this->PageBreakTrigger - ($this->ColActive ? $this->y0 : $this->tMargin)
 						&& (isset($this->blk[$this->blklvl]['page_break_after_avoid']) && $this->blk[$this->blklvl]['page_break_after_avoid'])
 				)
 			)
@@ -6631,13 +6632,15 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 
 		if ($this->blklvl > 0 && !$is_table) {
 			if ($endofblock && $blockstate > 1) {
-				if ($this->blk[$this->blklvl]['page_break_after_avoid']) {
-					$check_h += $stackHeight;
-				}
 				$check_h += ($this->blk[$this->blklvl]['padding_bottom'] + $this->blk[$this->blklvl]['border_bottom']['w']);
 			}
 			if (($newblock && ($blockstate == 1 || $blockstate == 3) && $lineCount == 0) || ($endofblock && $blockstate == 3 && $lineCount == 0)) {
 				$check_h += ($this->blk[$this->blklvl]['padding_top'] + $this->blk[$this->blklvl]['margin_top'] + $this->blk[$this->blklvl]['border_top']['w']);
+			}
+			if ($endofblock && $blockstate > 1 && $this->blk[$this->blklvl]['page_break_after_avoid']
+				&& $check_h + $stackHeight <= $this->PageBreakTrigger - ($this->ColActive ? $this->y0 : $this->tMargin)
+			) {
+				$check_h += $stackHeight;
 			}
 		}
 
