@@ -6465,7 +6465,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 		$table_draft = $this->flowingBlockAttr['table_draft'];
 		$maxWidth = & $this->flowingBlockAttr['width'];
 		$stackHeight = & $this->flowingBlockAttr['height'];
-		$align = & $this->flowingBlockAttr['align'];
+		$align = $this->flowingBlockAttr['align'];
 		$content = & $this->flowingBlockAttr['content'];
 		$contentB = & $this->flowingBlockAttr['contentB'];
 		$font = & $this->flowingBlockAttr['font'];
@@ -6477,6 +6477,16 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 		$cOTLdata = & $this->flowingBlockAttr['cOTLdata']; // mPDF 5.7.1
 		$newblock = $this->flowingBlockAttr['newblock'];
 		$blockdir = $this->flowingBlockAttr['blockdir'];
+
+		$indentLine = ($align != 'C'); // as in WriteFlowingBlock(), so by the block's text-align and not by text-align-last
+		$justifyLast = false;
+		if (!$is_table && ($endofblock || $next === 'br') && !empty($this->blk[$this->blklvl]['align_last'])) {
+			$alignLast = $this->getTextAlignLast($this->blk[$this->blklvl]['align_last'], $blockdir);
+			if ($alignLast) {
+				$align = $alignLast;
+				$justifyLast = ($align === 'J');
+			}
+		}
 
 		// *********** BLOCK BACKGROUND COLOR *****************//
 		if ($this->blk[$this->blklvl]['bgcolor'] && !$is_table) {
@@ -6710,7 +6720,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 
 		// Paragraph INDENT
 		$WidthCorrection = 0;
-		if (($newblock) && ($blockstate == 1 || $blockstate == 3) && isset($this->blk[$this->blklvl]['text_indent']) && ($lineCount == 0) && (!$is_table) && ($align != 'C')) {
+		if (($newblock) && ($blockstate == 1 || $blockstate == 3) && isset($this->blk[$this->blklvl]['text_indent']) && ($lineCount == 0) && (!$is_table) && $indentLine) {
 			$ti = $this->sizeConverter->convert($this->blk[$this->blklvl]['text_indent'], $this->blk[$this->blklvl]['inner_width'], $this->blk[$this->blklvl]['InlineProperties']['size'], false);  // mPDF 5.7.4
 			$WidthCorrection = ($ti * Mpdf::SCALE);
 		}
@@ -6844,8 +6854,17 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 			} else {
 				$CJKoverflow = false;
 			}
+			if ($justifyLast && $dottab !== false) {
+				$justifyLast = false; // the dots fill the line
+			} elseif ($justifyLast && ($contentWidth + $lastitalic) > $maxWidth && $content[(count($chunkorder) - 1)] != ' ') {
+				$justifyLast = false; // spaced to fit below, whatever the alignment
+			} elseif ($justifyLast && !$nb_spaces) {
+				// a single word is not stretched, except in Thai to Myanmar, Khmer and CJK, which are spaced by character
+				$justifyLast = $nb_carac > 1 && preg_match('/[\x{0E00}-\x{109F}\x{1780}-\x{17FF}' . $this->pregCJKchars . ']/u', implode('', $content));
+			}
 			if ((((($contentWidth + $lastitalic) > $maxWidth) && ($content[(count($chunkorder) - 1)] != ' ') ) ||
-				(!$endofblock && $align == 'J' && ($next == 'image' || $next == 'select' || $next == 'input' || $next == 'textarea' || ($next == 'br' && $this->justifyB4br)))) && !($CJKoverflow && $this->allowCJKoverflow)) {
+				(!$endofblock && $align == 'J' && ($next == 'image' || $next == 'select' || $next == 'input' || $next == 'textarea' || ($next == 'br' && $this->justifyB4br))) ||
+				$justifyLast) && !($CJKoverflow && $this->allowCJKoverflow)) {
 				// WORD SPACING
 				list($jcharspacing, $jws, $jkashida) = $this->GetJspacing($nb_carac, $nb_spaces, ($maxWidth - $lastitalic - $contentWidth - $WidthCorrection - (($this->cMarginL + $this->cMarginR) * Mpdf::SCALE) - ($paddingL + $paddingR + (($fpaddingL + $fpaddingR) * Mpdf::SCALE) )), $inclCursive, $cOTLdata);
 			} /* -- CJK-FONTS -- */ elseif ($this->checkCJK && $align == 'J' && $CJKoverflow && $this->allowCJKoverflow && $this->CJKforceend) {
@@ -6878,6 +6897,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 
 			$empty = $maxWidth - $lastitalic - $WidthCorrection - $contentWidth - (($this->cMarginL + $this->cMarginR) * Mpdf::SCALE) - ($paddingL + $paddingR + (($fpaddingL + $fpaddingR) * Mpdf::SCALE) );
 
+			$natural = $empty / Mpdf::SCALE;
 
 			$empty -= ($jcharspacing * ($nb_carac - 1)); // mPDF 6 nb_carac MINUS 1
 			$empty -= ($jws * $nb_spaces);
@@ -6886,8 +6906,10 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 			$empty /= Mpdf::SCALE;
 
 			if (!$is_table) {
-				$this->maxPosR = max($this->maxPosR, ($this->w - $this->rMargin - $this->blk[$this->blklvl]['outer_right_margin'] - $empty));
-				$this->maxPosL = min($this->maxPosL, ($this->lMargin + $this->blk[$this->blklvl]['outer_left_margin'] + $empty));
+				// a positioned block without a width is sized from these, so a stretched last line counts unstretched
+				$unused = $justifyLast ? $natural : $empty;
+				$this->maxPosR = max($this->maxPosR, ($this->w - $this->rMargin - $this->blk[$this->blklvl]['outer_right_margin'] - $unused));
+				$this->maxPosL = min($this->maxPosL, ($this->lMargin + $this->blk[$this->blklvl]['outer_left_margin'] + $unused));
 			}
 
 			$arraysize = count($chunkorder);
@@ -6911,7 +6933,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 
 			// Paragraph INDENT
 			$WidthCorrection = 0;
-			if (($newblock) && ($blockstate == 1 || $blockstate == 3) && isset($this->blk[$this->blklvl]['text_indent']) && ($lineCount == 0) && (!$is_table) && ($align != 'C')) {
+			if (($newblock) && ($blockstate == 1 || $blockstate == 3) && isset($this->blk[$this->blklvl]['text_indent']) && ($lineCount == 0) && (!$is_table) && $indentLine) {
 				$ti = $this->sizeConverter->convert($this->blk[$this->blklvl]['text_indent'], $this->blk[$this->blklvl]['inner_width'], $this->blk[$this->blklvl]['InlineProperties']['size'], false);  // mPDF 5.7.4
 				if ($blockdir != 'rtl') {
 					$this->x += $ti;
@@ -7116,6 +7138,34 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 
 		// Reset lineheight
 		$stackHeight = $this->divheight;
+	}
+
+	/**
+	 * Alignment of the last line of a block, and of a line before a forced break, from text-align-last
+	 *
+	 * @param string $alignLast text-align-last value
+	 * @param string $blockdir ltr or rtl
+	 *
+	 * @return string L, R, C or J, or an empty string for auto
+	 */
+	private function getTextAlignLast($alignLast, $blockdir)
+	{
+		switch ($alignLast) {
+			case 'left':
+				return 'L';
+			case 'right':
+				return 'R';
+			case 'center':
+				return 'C';
+			case 'justify':
+				return 'J';
+			case 'start':
+				return $blockdir === 'rtl' ? 'R' : 'L';
+			case 'end':
+				return $blockdir === 'rtl' ? 'L' : 'R';
+		}
+
+		return '';
 	}
 
 	function printobjectbuffer($is_table = false, $blockdir = false)
@@ -14067,6 +14117,9 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 			if (isset($p['TEXT-ALIGN'])) {
 				$css .= 'text-align: ' . strtolower($p['TEXT-ALIGN']) . '; ';
 			}
+			if (isset($p['TEXT-ALIGN-LAST'])) {
+				$css .= 'text-align-last: ' . strtolower($p['TEXT-ALIGN-LAST']) . '; ';
+			}
 			if (isset($p['TEXT-TRANSFORM'])) {
 				$css .= 'text-transform: ' . strtolower($p['TEXT-TRANSFORM']) . '; ';
 			}
@@ -18467,6 +18520,13 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 
 					case 'LINE-STACKING-SHIFT':
 						$this->blk[$this->blklvl]['line_stacking_shift'] = strtolower($v);
+						break;
+
+					case 'TEXT-ALIGN-LAST':
+						$v = strtolower($v);
+						if (in_array($v, ['auto', 'left', 'right', 'center', 'justify', 'start', 'end'], true)) {
+							$this->blk[$this->blklvl]['align_last'] = $v;
+						}
 						break;
 
 					case 'TEXT-ALIGN': // left right center justify

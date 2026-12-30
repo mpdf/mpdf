@@ -20,6 +20,7 @@ Changes affecting output
 
 New features
 ------------
+* Support for the CSS `text-align-last` property on block elements (#2189)
 * Reduce PDF size by writing identical background gradients only once (e.g. gradients on table rows and cells)
 
 Bugfixes
