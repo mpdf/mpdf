@@ -43,7 +43,7 @@ class CssLoader
 	 */
 	public function loadStylesheet($path)
 	{
-		$path = preg_replace('/\.css\?.*$/', '.css', $path);
+		$path = preg_replace('/\.css\?.*$/i', '.css', $path);
 
 		try {
 			$data = $this->assetFetcher->fetchDataFromPath($path);
@@ -86,6 +86,8 @@ class CssLoader
 		if (preg_match_all('/<link[^>]*href=["\']([^>"\']*)["\'][^>]*?rel=["\']stylesheet["\'].*?>/si', $html, $cxt)) {
 			$cssUrls = array_merge($cssUrls, $cxt[1]);
 		}
+
+		$html = preg_match_all('/<style.*?>(.*?)<\/style>/si', $html, $cxt) ? implode(' ', $cxt[1]) : '';
 
 		// @import url(...)
 		if (preg_match_all('/@import url\([\'\"]{0,1}(\S*?\.css(\?[^\s\'\"]+)?)[\'\"]{0,1}\)\;?/si', $html, $cxt)) {

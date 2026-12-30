@@ -12,6 +12,7 @@ Bugfixes
 * Security: remote assets are always fetched through the HTTP client, never with `fopen()`; cURL is restricted to HTTP and HTTPS
 * Security: `Path::normalizeLocalFilePath()` no longer maps paths with `../` segments under the document root
 * Fixed `Path::relativeToAbsolutePath()` stripping any one-character leading directory instead of only `./`
+* Security: `@import` rules are only read inside `<style>` blocks, each stylesheet is parsed on its own and loaded once
 
 mPDF 8.3.x
 ===========================
