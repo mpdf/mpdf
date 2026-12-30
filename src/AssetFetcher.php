@@ -48,16 +48,29 @@ class AssetFetcher implements \Psr\Log\LoggerAwareInterface, \Mpdf\AssetFetcherI
 
 		$this->mpdf->GetFullPath($path);
 
-		return $this->isPathLocal($path) || ($originalSrc !== null && $this->isPathLocal($originalSrc))
-			? $this->fetchLocalContent($path, $originalSrc)
-			: $this->fetchRemoteContent($path);
+		if ($wrapperChecker->hasBlacklistedStreamWrapper($path)) {
+			throw new \Mpdf\Exception\AssetFetchingException('File contains an invalid stream. Only ' . implode(', ', $wrapperChecker->getWhitelistedStreamWrappers()) . ' streams are allowed.');
+		}
+
+		$local = $this->isPathLocal($path)
+			|| ($originalSrc && $this->mpdf->basepathIsLocal && $this->isPathLocal($originalSrc) && @is_file($originalSrc));
+
+		if (!$local) {
+			return $this->fetchRemoteContent($path);
+		}
+
+		if (!in_array('file', $wrapperChecker->getWhitelistedStreamWrappers(), true)) {
+			throw new \Mpdf\Exception\AssetFetchingException('File contains an invalid stream. Only ' . implode(', ', $wrapperChecker->getWhitelistedStreamWrappers()) . ' streams are allowed.');
+		}
+
+		return $this->fetchLocalContent($path, $originalSrc);
 	}
 
 	public function fetchLocalContent($path, $originalSrc)
 	{
 		$data = '';
 
-		if ($originalSrc && $this->mpdf->basepathIsLocal && $check = @fopen($originalSrc, 'rb')) {
+		if ($originalSrc && $this->mpdf->basepathIsLocal && $this->isPathLocal($originalSrc) && $check = @fopen($originalSrc, 'rb')) {
 			fclose($check);
 			$path = $originalSrc;
 			$this->logger->debug(sprintf('Fetching content of file "%s" with local basepath', $path), ['context' => LogContext::REMOTE_CONTENT]);
@@ -65,7 +78,7 @@ class AssetFetcher implements \Psr\Log\LoggerAwareInterface, \Mpdf\AssetFetcherI
 			return $this->contentLoader->load($path);
 		}
 
-		if ($path && $check = @fopen($path, 'rb')) {
+		if ($path && $this->isPathLocal($path) && $check = @fopen($path, 'rb')) {
 			fclose($check);
 			$this->logger->debug(sprintf('Fetching content of file "%s" with non-local basepath', $path), ['context' => LogContext::REMOTE_CONTENT]);
 

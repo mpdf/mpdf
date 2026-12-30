@@ -34,7 +34,7 @@ jobs:
         with:
           coverage: "none"
           php-version: "8.5"
-          extensions: "mbstring, gd, bcmath, bz2, imagick"
+          extensions: "mbstring, gd, bcmath, bz2, imagick, intl"
           tools: composer:v2
           ini-values: error_reporting=-1
 

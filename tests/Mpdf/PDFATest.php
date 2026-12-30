@@ -57,6 +57,33 @@ class PDFATest extends \Yoast\PHPUnitPolyfills\TestCases\TestCase
 		$this->assertStringContainsString('/Version /1.7', $output);
 	}
 
+	public function testSvgFormXObjectHasExplicitResources()
+	{
+		$this->mpdf->PDFAversion = '3-B';
+		$this->mpdf->WriteHTML('<svg width="10" height="10" xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10" fill="#000000"/></svg>');
+
+		$output = $this->mpdf->Output(null, 'S');
+
+		$this->assertMatchesRegularExpression('~/Subtype /Form\s+/Resources (\d+) 0 R~', $output);
+	}
+
+	public function testSvgFormXObjectResourcesDoNotReferenceFormXObjects()
+	{
+		$this->mpdf->PDFAversion = '3-B';
+		$this->mpdf->WriteHTML('<div style="background: linear-gradient(#000000, #ffffff);">Text</div><svg width="10" height="10" xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10" fill="#000000"/></svg>');
+
+		$output = $this->mpdf->Output(null, 'S');
+
+		$this->assertMatchesRegularExpression('~/Subtype /Form\s+/Resources (\d+) 0 R~', $output);
+		preg_match('~/Subtype /Form\s+/Resources (\d+) 0 R~', $output, $form);
+		$this->assertNotSame('2', $form[1]);
+
+		preg_match('~\n' . $form[1] . ' 0 obj\n(.*?)endobj~s', $output, $resources);
+		$this->assertNotEmpty($resources);
+		$this->assertStringNotContainsString('/FO', $resources[1]);
+		$this->assertStringNotContainsString('/Pattern', $resources[1]);
+	}
+
 	public function testPDFA_Version_Fail()
 	{
 		$this->mpdf->PDFAversion = '11';
