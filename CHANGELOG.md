@@ -20,6 +20,8 @@ Bugfixes
 * Security: new `maxImagePixels` configuration variable (default 36 megapixels) limits the images decoded with GD
 * Security: PNG `iCCP` profiles are decompressed up to 10 MB only
 * Security: WMF object slots are found in linear time; WMF images without a window origin or extent are rejected
+* Security: the document language, annotation opacity and active form action URL are written to the PDF as escaped strings or numbers
+* Security: the `{DATE ...}` alias no longer matches formats containing parentheses or backslashes, which could unescape a PDF string
 
 mPDF 8.3.x
 ===========================

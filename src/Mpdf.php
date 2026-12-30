@@ -27568,7 +27568,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 		}, $html);
 
 		// Date replace
-		$html = preg_replace_callback('/\{DATE\s+(.*?)\}/', [$this, 'date_callback'], $html); // mPDF 5.7
+		$html = preg_replace_callback('/\{DATE\s+([^{}()\\\\]*?)\}/', [$this, 'date_callback'], $html); // mPDF 5.7
 
 		return $html;
 	}

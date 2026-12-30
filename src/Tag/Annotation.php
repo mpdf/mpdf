@@ -61,7 +61,7 @@ class Annotation extends Tag
 			$objattr['SUBJECT'] = '';
 		}
 		if (isset($attr['OPACITY']) && $attr['OPACITY'] > 0 && $attr['OPACITY'] <= 1) {
-			$objattr['OPACITY'] = $attr['OPACITY'];
+			$objattr['OPACITY'] = (float) $attr['OPACITY'];
 		} elseif ($this->mpdf->annotMargin) {
 			$objattr['OPACITY'] = 1;
 		} else {
