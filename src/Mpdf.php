@@ -6478,6 +6478,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 		$newblock = $this->flowingBlockAttr['newblock'];
 		$blockdir = $this->flowingBlockAttr['blockdir'];
 
+		$indentLine = ($align != 'C'); // as in WriteFlowingBlock(), so by the block's text-align and not by text-align-last
 		$justifyLast = false;
 		if (!$is_table && ($endofblock || $next === 'br') && !empty($this->blk[$this->blklvl]['align_last'])) {
 			$alignLast = $this->getTextAlignLast($this->blk[$this->blklvl]['align_last'], $blockdir);
@@ -6719,7 +6720,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 
 		// Paragraph INDENT
 		$WidthCorrection = 0;
-		if (($newblock) && ($blockstate == 1 || $blockstate == 3) && isset($this->blk[$this->blklvl]['text_indent']) && ($lineCount == 0) && (!$is_table) && ($align != 'C')) {
+		if (($newblock) && ($blockstate == 1 || $blockstate == 3) && isset($this->blk[$this->blklvl]['text_indent']) && ($lineCount == 0) && (!$is_table) && $indentLine) {
 			$ti = $this->sizeConverter->convert($this->blk[$this->blklvl]['text_indent'], $this->blk[$this->blklvl]['inner_width'], $this->blk[$this->blklvl]['InlineProperties']['size'], false);  // mPDF 5.7.4
 			$WidthCorrection = ($ti * Mpdf::SCALE);
 		}
@@ -6855,6 +6856,8 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 			}
 			if ($justifyLast && $dottab !== false) {
 				$justifyLast = false; // the dots fill the line
+			} elseif ($justifyLast && ($contentWidth + $lastitalic) > $maxWidth && $content[(count($chunkorder) - 1)] != ' ') {
+				$justifyLast = false; // spaced to fit below, whatever the alignment
 			} elseif ($justifyLast && !$nb_spaces) {
 				// a single word is not stretched, except in Thai to Myanmar, Khmer and CJK, which are spaced by character
 				$justifyLast = $nb_carac > 1 && preg_match('/[\x{0E00}-\x{109F}\x{1780}-\x{17FF}' . $this->pregCJKchars . ']/u', implode('', $content));
@@ -6904,7 +6907,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 
 			if (!$is_table) {
 				// a positioned block without a width is sized from these, so a stretched last line counts unstretched
-				$unused = $justifyLast ? max($natural, $empty) : $empty;
+				$unused = $justifyLast ? $natural : $empty;
 				$this->maxPosR = max($this->maxPosR, ($this->w - $this->rMargin - $this->blk[$this->blklvl]['outer_right_margin'] - $unused));
 				$this->maxPosL = min($this->maxPosL, ($this->lMargin + $this->blk[$this->blklvl]['outer_left_margin'] + $unused));
 			}
@@ -6930,7 +6933,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 
 			// Paragraph INDENT
 			$WidthCorrection = 0;
-			if (($newblock) && ($blockstate == 1 || $blockstate == 3) && isset($this->blk[$this->blklvl]['text_indent']) && ($lineCount == 0) && (!$is_table) && ($align != 'C')) {
+			if (($newblock) && ($blockstate == 1 || $blockstate == 3) && isset($this->blk[$this->blklvl]['text_indent']) && ($lineCount == 0) && (!$is_table) && $indentLine) {
 				$ti = $this->sizeConverter->convert($this->blk[$this->blklvl]['text_indent'], $this->blk[$this->blklvl]['inner_width'], $this->blk[$this->blklvl]['InlineProperties']['size'], false);  // mPDF 5.7.4
 				if ($blockdir != 'rtl') {
 					$this->x += $ti;

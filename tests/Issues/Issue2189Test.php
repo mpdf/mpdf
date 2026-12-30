@@ -103,12 +103,60 @@ class Issue2189Test extends \Yoast\PHPUnitPolyfills\TestCases\TestCase
 				$style = 'position: ' . $position . '; ' . $offset . '; background-color: #ff0000; ';
 				$expected = $this->renderBox('<div style="' . $style . '">Two words</div>');
 
-				$this->assertCount(3, $expected);
+				$this->assertCount(4, $expected);
 				$this->assertSame($expected, $this->renderBox('<div style="' . $style . 'text-align-last: justify">Two words</div>'));
 				$this->assertSame($expected, $this->renderBox('<div style="' . $style . '"><p style="text-align-last: justify">Two words</p></div>'));
 				$this->assertSame($expected, $this->renderBox('<style>body { text-align-last: justify }</style><div style="' . $style . '">Two words</div>'));
 			}
 		}
+	}
+
+	public function testIndentKeepsTheBoxAndLinesOfAPositionedBlock()
+	{
+		$texts = ['Two words', 'Two words<br>and three more', $this->text];
+
+		foreach (['left', 'right', 'center', 'justify'] as $align) {
+			foreach (['10mm', '-8mm'] as $indent) {
+				$style = 'position: absolute; right: 30mm; background-color: #ff0000; text-indent: ' . $indent . '; text-align: ' . $align . '; ';
+				foreach ($texts as $text) {
+					$expected = $this->renderBox('<div style="' . $style . '">' . $text . '</div>');
+
+					$this->assertCount(4, $expected);
+					foreach (['left', 'right', 'center', 'justify'] as $last) {
+						$box = $this->renderBox('<div style="' . $style . 'text-align-last: ' . $last . '">' . $text . '</div>');
+						$this->assertSame($expected, $box, $style . $last);
+					}
+				}
+			}
+		}
+	}
+
+	public function testIndentFollowsTextAlign()
+	{
+		$text = '<p style="background-color: #ff0000; text-indent: 20mm; %s">Two words</p>';
+
+		foreach (['left', 'right', 'justify'] as $last) {
+			$this->assertSame(
+				$this->renderTextStart(sprintf($text, 'text-align: center; text-align-last: ' . $last)),
+				$this->renderTextStart(sprintf(str_replace('20mm', '0', $text), 'text-align: ' . $last . '; text-align-last: ' . $last)),
+				$last
+			);
+		}
+
+		$this->assertGreaterThan(
+			$this->renderTextStart(sprintf($text, 'text-align: center')),
+			$this->renderTextStart(sprintf($text, 'text-align: left; text-align-last: center'))
+		);
+	}
+
+	public function testJustifyKeepsTheWidthOfALineThatOnlyFitsWithItsNegativeIndent()
+	{
+		$text = '<p style="margin: 0 18mm; text-indent: -8mm">Lorem ipsum dolor sit amet</p>';
+		$style = 'position: absolute; right: 164mm; background-color: #ff0000; ';
+		$expected = $this->renderBox('<div style="' . $style . '">' . $text . '</div>');
+
+		$this->assertCount(4, $expected);
+		$this->assertSame($expected, $this->renderBox('<div style="' . $style . 'text-align-last: justify">' . $text . '</div>'));
 	}
 
 	public function testEndIsLeftInRtlBlocks()
@@ -135,9 +183,20 @@ class Issue2189Test extends \Yoast\PHPUnitPolyfills\TestCases\TestCase
 		$mpdf->SetCompression(false);
 		$mpdf->WriteHTML($html);
 
-		preg_match('/([\d.]+) ([\d.]+) ([\d.]+) -[\d.]+ re/', $mpdf->OutputBinaryData(), $match);
+		preg_match('/([\d.]+) ([\d.]+) ([\d.]+) (-[\d.]+) re/', $mpdf->OutputBinaryData(), $match);
 
 		return array_slice($match, 1);
+	}
+
+	private function renderTextStart($html)
+	{
+		$mpdf = new \Mpdf\Mpdf();
+		$mpdf->SetCompression(false);
+		$mpdf->WriteHTML($html);
+
+		preg_match('/BT ([\d.]+) /', $mpdf->OutputBinaryData(), $match);
+
+		return (float) $match[1];
 	}
 
 	private function renderLines($style, $suffix = '', $parentStyle = '', $dir = 'ltr')
