@@ -11,7 +11,7 @@ class Path
 	 * @param string $basePath The absolute path to prefix to the relative path (can be a path or URL)
 	 * @return string
 	 */
-	public static function relativeToAbsolutePath($relPath, $basePath)
+	public static function relativeToAbsolutePath($relPath, $basePath, $checkFile = true)
 	{
 		 // Fix Windows paths
 		$relPath = str_replace("\\", '/', $relPath);
@@ -24,7 +24,7 @@ class Path
 		}
 
 		// Inadvertently corrects "./path/etc" and "//www.domain.com/etc"
-		$relPath = preg_replace('|^./|', '', $relPath);
+		$relPath = preg_replace('|^\./|', '', $relPath);
 		if (strpos($relPath, '#') === 0) {
 			return $relPath;
 		}
@@ -61,7 +61,7 @@ class Path
 
 		// It is a local link. Ignore potential file errors
 		if ((strpos($relPath, ":/") === false || strpos($relPath, ":/") > 10) &&
-			!@is_file($relPath)
+			!($checkFile && @is_file($relPath))
 			) {
 
 			if (strpos($relPath, '/') !== 0) {
@@ -97,6 +97,9 @@ class Path
 	public static function normalizeLocalFilePath($path)
 	{
 		$tr = parse_url($path);
+		if (empty($tr['path']) || strpos(str_replace('\\', '/', rawurldecode($tr['path'])), '../') !== false) {
+			return $path;
+		}
 		$lp = __FILE__;
 		$ap = realpath($lp);
 		$ap = str_replace("\\", '/', $ap);

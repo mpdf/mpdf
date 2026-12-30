@@ -71,6 +71,10 @@ class Bmp
 				$str = $this->rle4_decode(substr($data, $bfOffBits), $width);
 				break;
 		}
+		if ($width < 1 || $height < 1 || !in_array($biBitCount, [1, 4, 8, 16, 24, 32]) || !isset($str) || $height * ceil($width * $biBitCount / 8) > strlen($str)) {
+			return ['error' => "BMP Image dimensions do not match the image data - $file"];
+		}
+
 		$bmpdata = '';
 		$padCnt = (4 - ceil($width / (8 / $biBitCount)) % 4) % 4;
 		switch ($biBitCount) {

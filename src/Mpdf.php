@@ -186,6 +186,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 	var $allow_html_optional_endtags;
 
 	var $img_dpi;
+	var $maxImagePixels;
 	var $whitelistStreamWrappers;
 
 	var $defaultheaderfontsize;
@@ -13826,7 +13827,11 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 						if (trim($path) != '' && !(stristr($e, "src=") !== false && substr($path, 0, 4) == 'var:') && substr($path, 0, 1) != '@') {
 							$path = htmlspecialchars_decode($path); // mPDF 5.7.4 URLs
 							$orig_srcpath = $path;
-							$this->GetFullPath($path);
+							if (strtolower($auxiliararray[1]) === 'href' && preg_match('/^a\s/i', $e)) {
+								$path = Path::relativeToAbsolutePath($path, $this->basepath, false);
+							} else {
+								$this->GetFullPath($path);
+							}
 							$regexp = '/ (href|src)="(.*?)"/i';
 							$e = preg_replace($regexp, ' \\1="' . $path . '"', $e);
 						}
@@ -13834,20 +13839,16 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 					// Extract attributes
 					$contents = [];
 					$contents1 = [];
-					$contents2 = [];
 					// Changed to allow style="background: url('bg.jpg')"
 					// Changed to improve performance; maximum length of \S (attribute) = 16
 					// Increase allowed attribute name to 32 - cutting off "toc-even-header-name" etc.
-					preg_match_all('/\\S{1,32}=["][^"]*["]/', $e, $contents1);
-					preg_match_all('/\\S{1,32}=[\'][^\']*[\']/i', $e, $contents2);
+					// A single pass, so that a quote inside a value quoted the other way cannot start an attribute
+					preg_match_all('/\\S{1,32}=(?:"[^"]*"|\'[^\']*\')/', $e, $contents1);
 
-					$contents = array_merge($contents1[0], $contents2[0]);
+					$contents = $contents1[0];
 					preg_match('/\\S+/', $e, $a2);
 					$tag = (isset($a2[0]) ? strtoupper($a2[0]) : '');
 					$attr = [];
-					if ($orig_srcpath) {
-						$attr['ORIG_SRC'] = $orig_srcpath;
-					}
 					if (!empty($contents)) {
 						foreach ($contents as $v) {
 							// Changed to allow style="background: url('bg.jpg')"
@@ -13862,6 +13863,10 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 								}
 							}
 						}
+					}
+					unset($attr['ORIG_SRC']);
+					if ($orig_srcpath) {
+						$attr['ORIG_SRC'] = $orig_srcpath;
 					}
 					$this->tag->OpenTag($tag, $attr, $a, $i); // mPDF 6
 					/* -- CSS-POSITION -- */
@@ -27562,7 +27567,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 		}, $html);
 
 		// Date replace
-		$html = preg_replace_callback('/\{DATE\s+(.*?)\}/', [$this, 'date_callback'], $html); // mPDF 5.7
+		$html = preg_replace_callback('/\{DATE\s+([^{}()\\\\]*?)\}/', [$this, 'date_callback'], $html); // mPDF 5.7
 
 		return $html;
 	}

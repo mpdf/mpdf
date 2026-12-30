@@ -77,25 +77,14 @@ class InlineStyleParser
 			return $css;
 		}
 
-		// Process urls with double quotes
-		preg_match_all('/url\(\"(.*?)\"\)/', $css, $m);
-		foreach ($m[1] as $i => $url) {
-			$tmp = str_replace(['(', ')', ';'], ['%28', '%29', '%ZZ'], $m[1][$i]);
-			$css = str_replace($m[0][$i], 'url(\'' . $tmp . '\')', $css);
-		}
+		$quote = function ($m) {
+			return 'url(\'' . str_replace(['(', ')', ';'], ['%28', '%29', '%ZZ'], $m[1]) . '\')';
+		};
 
-		// Process urls with single quotes
-		preg_match_all('/url\(\'(.*?)\'\)/', $css, $m);
-		foreach ($m[1] as $i => $url) {
-			$tmp = str_replace(['(', ')', ';'], ['%28', '%29', '%ZZ'], $m[1][$i]);
-			$css = str_replace($m[0][$i], 'url(\'' . $tmp . '\')', $css);
-		}
-
-		// Process urls without quotes
-		preg_match_all('/url\(([^\'\"].*?[^\'\"])\)/', $css, $m);
-		foreach ($m[1] as $i => $url) {
-			$tmp = str_replace(['(', ')', ';'], ['%28', '%29', '%ZZ'], $m[1][$i]);
-			$css = str_replace($m[0][$i], 'url(\'' . $tmp . '\')', $css);
+		// urls with double quotes, single quotes and without quotes
+		foreach (['/url\(\"(.*?)\"\)/', '/url\(\'(.*?)\'\)/', '/url\(([^\'\"].*?[^\'\"])\)/'] as $pattern) {
+			$processed = preg_replace_callback($pattern, $quote, $css);
+			$css = $processed === null ? $css : $processed;
 		}
 
 		return $css;

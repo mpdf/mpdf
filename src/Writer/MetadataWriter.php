@@ -341,9 +341,9 @@ class MetadataWriter implements \Psr\Log\LoggerAwareInterface
 		$this->writer->write('/Pages 1 0 R');
 
 		if (is_string($this->mpdf->currentLang)) {
-			$this->writer->write(sprintf('/Lang (%s)', $this->mpdf->currentLang));
+			$this->writer->write('/Lang ' . $this->writer->string($this->mpdf->currentLang));
 		} elseif (is_string($this->mpdf->default_lang)) {
-			$this->writer->write(sprintf('/Lang (%s)', $this->mpdf->default_lang));
+			$this->writer->write('/Lang ' . $this->writer->string($this->mpdf->default_lang));
 		}
 
 		if ($this->mpdf->ZoomMode === 'fullpage') {
@@ -677,7 +677,7 @@ class MetadataWriter implements \Psr\Log\LoggerAwareInterface
 							$annot .= ' /F 28';
 							$annot .= ' /CA 1';
 						} elseif ($pl['opt']['ca'] > 0) {
-							$annot .= ' /CA ' . $pl['opt']['ca'];
+							$annot .= sprintf(' /CA %.3F', $pl['opt']['ca']);
 						}
 
 						$annotcolor = ' /C [';

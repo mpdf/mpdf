@@ -28,6 +28,8 @@ use Mpdf\Utils\UtfString;
 class Svg
 {
 
+	const MAX_EXPANDED_SIZE = 5000000;
+
 	/**
 	 * ATM marked as public in spite of xml handling callbacks
 	 *
@@ -3093,6 +3095,20 @@ class Svg
 	/**
 	 * analise le svg et renvoie aux fonctions precedente our le traitement
 	 */
+
+	/**
+	 * Replaces references in SVG source, unless the result would grow beyond MAX_EXPANDED_SIZE
+	 */
+	private function expand($pattern, $replacement, $data)
+	{
+		$count = preg_match_all($pattern, $data);
+		if (strlen($data) + $count * strlen($replacement) > self::MAX_EXPANDED_SIZE) {
+			return $data;
+		}
+
+		return preg_replace($pattern, $replacement, $data);
+	}
+
 	function ImageSVG($data)
 	{
 		$data = preg_replace('/^.*?<svg([> ])/is', '<svg\\1', $data); // mPDF 5.7.4
@@ -3118,7 +3134,7 @@ class Svg
 			preg_match_all('/<!ENTITY\s+([a-z]+)\s+\"(.*?)\">/si', $data, $ent);
 			// Replace entities
 			for ($i = 0; $i < count($ent[0]); $i++) {
-				$data = preg_replace('/&' . preg_quote($ent[1][$i], '/') . ';/is', $ent[2][$i], $data);
+				$data = $this->expand('/&' . preg_quote($ent[1][$i], '/') . ';/is', $ent[2][$i], $data);
 			}
 		}
 
@@ -3221,7 +3237,7 @@ class Svg
 				}
 
 				$replacement = '<g ' . $inners . '>' . $insert . '</g>';
-				$data = preg_replace('/' . preg_quote($links[0][$i], '/') . '/is', $replacement, $data);
+				$data = $this->expand('/' . preg_quote($links[0][$i], '/') . '/is', $replacement, $data);
 			}
 
 			preg_match_all('/<use( [^>]*)xlink:href\s*=\s*["\']#([^>]*?)["\']([^>]*)>\s*<\/use>/si', $data, $links);
@@ -3274,7 +3290,7 @@ class Svg
 					}
 
 					$replacement = '<g ' . $inners . '>' . $insert . '</g>';
-					$data = preg_replace('/' . preg_quote($links[0][$i], '/') . '/is', $replacement, $data);
+					$data = $this->expand('/' . preg_quote($links[0][$i], '/') . '/is', $replacement, $data);
 				}
 			}
 		}
