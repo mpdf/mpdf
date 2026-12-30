@@ -1,3 +1,48 @@
+mPDF 8.4.x
+===========================
+
+Changes affecting output
+------------------------
+* `whitelistStreamWrappers` is an allow list checked against the resolved asset path: every URL scheme not listed is rejected, not only those with a registered PHP stream wrapper. Custom or less common schemes (`ftp`, `s3`, ...) have to be added to the list
+* Local files are only loaded when `file` is in `whitelistStreamWrappers` (it is by default); `data:` URLs used as an asset path need `data`, base64 `data:image/...` image sources are not affected
+* Remote assets resolved from a relative path and a remote base path are fetched with the HTTP client instead of `fopen()`, so the cURL settings apply and `allow_url_fopen` is not used
+* `@import` is only recognised inside `<style>` (including `HTMLParserMode::HEADER_CSS`) and in imported stylesheets, not anywhere in the HTML
+* Every stylesheet is parsed on its own and loaded once: a rule cannot span two files and a stylesheet referenced repeatedly is applied at its first position only
+* Images which need GD decoding and have more pixels than the new `maxImagePixels` (36 megapixels by default) are not loaded
+* `<use>` references and entities in SVG images are not expanded beyond 5 MB of image source
+* `colspan` is limited to 1000, `rowspan` to 65534 and a single cell to 100000 spanned cells
+* `Path::relativeToAbsolutePath()` strips only a leading `./`, no longer any one-character leading directory (`a/b.png` stays `a/b.png`)
+* Link targets which exist as a local file are resolved against the base path like any other link
+* An `orig_src` attribute in the markup is ignored
+* `{DATE ...}` aliases with parentheses, braces or backslashes in the format are not replaced
+* BMP images with header dimensions larger than their data and WMF images without a window origin or extent are rejected
+* The character sequence `»¤¬` in text set in a core font is replaced with a space
+
+New features
+------------
+* Support for the CSS `text-align-last` property on block elements (#2189)
+* Reduce PDF size by writing identical background gradients only once (e.g. gradients on table rows and cells)
+
+Bugfixes
+--------
+* Fixed `Invalid color input` exception when painting table borders with `inset`, `outset`, `groove`, or `ridge` styles and a `transparent` or unrecognised colour (#1357)
+* Security: `whitelistStreamWrappers` is enforced as an allow list on the resolved path: any other URL scheme is rejected (`gopher://`, `dict://`, backslash and one-slash forms included) and local paths require `file`
+* Security: remote assets are always fetched through the HTTP client, never with `fopen()`; cURL is restricted to HTTP and HTTPS
+* Security: `Path::normalizeLocalFilePath()` no longer maps paths with `../` segments under the document root
+* Fixed `Path::relativeToAbsolutePath()` stripping any one-character leading directory instead of only `./`
+* Security: `@import` rules are only read inside `<style>` blocks, each stylesheet is parsed on its own and loaded once
+* Security: link targets are no longer tested against the file system and an `orig_src` attribute in the markup is ignored
+* Security: SVG entity and `<use>` expansion stops when the image source would grow beyond 5 MB, preventing memory exhaustion
+* Security: `colspan` is limited to 1000, `rowspan` to 65534 and one cell to 100000 spanned cells, preventing memory exhaustion
+* Security: BMP images whose header dimensions exceed the pixel data are rejected
+* Security: new `maxImagePixels` configuration variable (default 36 megapixels) limits the images decoded with GD
+* Security: PNG `iCCP` profiles are decompressed up to 10 MB only
+* Security: WMF object slots are found in linear time; WMF images without a window origin or extent are rejected
+* Security: the document language, annotation opacity and active form action URL are written to the PDF as escaped strings or numbers
+* Security: the `{DATE ...}` alias no longer matches formats containing parentheses or backslashes, which could unescape a PDF string
+* Security: tag attributes are extracted in a single pass, so a quote inside a value quoted the other way cannot start another attribute
+* Security: style block comments and stylesheet URLs are processed in a single pass instead of once per match; the size parser regex no longer backtracks
+
 mPDF 8.3.x
 ===========================
 
@@ -8,8 +53,6 @@ New features
 * Reduce memory usage by using array buffer (@jorrit #2151)
 * Add support for custom `AssetFetcher` via the service container (@splitbrain, #2165) 
 * AVIF images Support
-* Support for the CSS `text-align-last` property on block elements (#2189)
-* Reduce PDF size by writing identical background gradients only once (e.g. gradients on table rows and cells)
 
 Bugfixes
 --------
@@ -34,7 +77,9 @@ Bugfixes
 * Fixed `box-shadow` and `text-shadow` colours written without spaces after commas (minified `rgba(0,0,0,0.5)`) being split into invalid sizes and a `#888888` fallback colour
 * Fixed incorrect page breaks for table rows of different heights grouped with `page-break-before: avoid` or `page-break-after: avoid`
 * Fixed errors when painting a block border whose colour is `transparent` or not recognised (#1509, #1580)
-* Fixed `Invalid color input` exception when painting table borders with `inset`, `outset`, `groove`, or `ridge` styles and a `transparent` or unrecognised colour (#1357)
+* Security: inline object attributes are unserialized with `allowed_classes` disabled (PHP 7.0+), preventing PHP object injection
+* Security: the internal object marker can no longer be forged from text set in a core font or from `<tts>`, `<ttz>` and `<tta>` content
+* Security: stream wrappers are checked again after path resolution, closing a `phar://` blacklist bypass
 
 mPDF 8.2.x
 ===========================

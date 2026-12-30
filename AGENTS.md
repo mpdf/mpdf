@@ -45,7 +45,7 @@ vendor/bin/phpunit tests/Mpdf/Css
   `ScopeIndent`). Space indentation fails `composer cs`.
 - **The `Strict` trait** (`src/Strict.php`, used by `Mpdf`, `Tag`, and most services) makes reading
   or writing an undeclared property throw `MpdfException`. Declare a property before assigning to it.
-- Every PR should add a `CHANGELOG.md` entry under the current `mPDF 8.3.x` section
+- Every PR should add a `CHANGELOG.md` entry under the current `mPDF 8.4.x` section
   (New features / Bugfixes), and a test where possible.
 - Where applicable, docs should also be updated with more significant code changes and proposed as
   a separate PR in their own repository.

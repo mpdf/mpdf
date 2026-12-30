@@ -132,7 +132,8 @@ class CssParser
 		$this->cascadeCSS = [];
 
 		$ind = 0;
-		$css = '';
+		$sheets = [];
+		$loaded = [];
 
 		$html = $this->mediaQueryProcessor->filterByMediaQuery($html, '/<style[^>]*media=["\']([^"\'>]*)["\'].*?<\/style>/is');
 		$html = $this->mediaQueryProcessor->filterByMediaQuery($html, '/<link[^>]*media=["\']([^"\'>]*)["\'].*?>/is');
@@ -148,9 +149,10 @@ class CssParser
 				$path = preg_replace('/\.css\?.*$/', '.css', $path);
 			}
 
-			$stylesheetCss = $this->cssLoader->loadStylesheet($path);
+			$stylesheetCss = isset($loaded[$path]) ? '' : $this->cssLoader->loadStylesheet($path);
+			$loaded[$path] = true;
 			if ($stylesheetCss) {
-				$css .= $this->cssLoader->processExternalCssImports($stylesheetCss, $path, $externalCss, $externalCssCount);
+				$sheets[] = $this->cssLoader->processExternalCssImports($stylesheetCss, $path, $externalCss, $externalCssCount);
 			}
 
 			$externalCssCount--;
@@ -160,17 +162,20 @@ class CssParser
 		// CSS as <style> in HTML document
 		$regexp = '/<style.*?>(.*?)<\/style>/si';
 		if (preg_match_all($regexp, $html, $cssBlock)) {
-			$css .= ' ' . $this->cssLoader->resolveBackgroundUrls(implode(' ', $cssBlock[1]));
+			$sheets[] = ' ' . $this->cssLoader->resolveBackgroundUrls(implode(' ', $cssBlock[1]));
 		}
 
-		$css = preg_replace('|/\*.*?\*/|s', ' ', $css);
-		$css = preg_replace('/[\s\n\r\t\f]/s', ' ', $css);
-		$css = $this->mediaQueryProcessor->processMediaQueries($css);
-		$css = $this->cssLoader->processDataUriImages($css);
-		$css = preg_replace('/(<\!\-\-|\-\->)/s', ' ', $css);
-		$css = $this->inlineStyleParser->processUrlsInCss($css);
+		// Each stylesheet is parsed on its own, so that a rule cannot span separately loaded files
+		foreach ($sheets as $css) {
+			$css = preg_replace('|/\*.*?\*/|s', ' ', $css);
+			$css = preg_replace('/[\s\n\r\t\f]/s', ' ', $css);
+			$css = $this->mediaQueryProcessor->processMediaQueries($css);
+			$css = $this->cssLoader->processDataUriImages($css);
+			$css = preg_replace('/(<\!\-\-|\-\->)/s', ' ', $css);
+			$css = $this->inlineStyleParser->processUrlsInCss($css);
 
-		$this->processCssString($css);
+			$this->processCssString($css);
+		}
 
 		// Remove CSS (tags and content), if any (it can be <style> or <style type="txt/css">)
 		$html = preg_replace('/<style.*?>(.*?)<\/style>/si', '', $html);
