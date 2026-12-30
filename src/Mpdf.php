@@ -26138,8 +26138,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 			while (mb_convert_encoding(mb_convert_encoding($html, "UTF-32", "UTF-8"), "UTF-8", "UTF-32") !== $html) {
 
 				$a = @iconv('UTF-8', 'UTF-8', $html);
-				$error = error_get_last();
-				if ($error && $error['message'] === 'iconv(): Detected an illegal character in input string') {
+				if ($a === false) {
 					throw new \Mpdf\MpdfException('Invalid input characters. Did you set $mpdf->in_charset properly?');
 				}
 
@@ -26151,7 +26150,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 				}
 
 				$this->logger->error($err, ['context' => LogContext::UTF8]);
-				$html = substr($html, $pos);
+				$html = (string) substr($html, $pos);
 			}
 
 			throw new \Mpdf\MpdfException("HTML contains invalid UTF-8 character(s). See log for further details");
