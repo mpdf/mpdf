@@ -22289,6 +22289,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 
 								if ($this->tableClipPath) {
 									$this->writer->write("Q");
+									$this->pageoutput[$this->page] = [];
 								}
 
 								$bx = $x0;
@@ -23210,6 +23211,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 
 		if ($this->tableClipPath) {
 			$this->writer->write("Q");
+			$this->pageoutput[$this->page] = [];
 		}
 		$this->tableClipPath = '';
 
