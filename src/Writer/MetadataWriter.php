@@ -677,7 +677,7 @@ class MetadataWriter implements \Psr\Log\LoggerAwareInterface
 							$annot .= ' /F 28';
 							$annot .= ' /CA 1';
 						} elseif ($pl['opt']['ca'] > 0) {
-							$annot .= ' /CA ' . (float) $pl['opt']['ca'];
+							$annot .= sprintf(' /CA %.3F', $pl['opt']['ca']);
 						}
 
 						$annotcolor = ' /C [';

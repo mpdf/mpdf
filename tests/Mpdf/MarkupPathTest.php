@@ -40,13 +40,16 @@ class MarkupPathTest extends \Yoast\PHPUnitPolyfills\TestCases\TestCase
 		$_SERVER['HTTP_HOST'] = 'site.example';
 		$_SERVER['SCRIPT_NAME'] = '/index.php';
 
-		foreach ([__FILE__, __FILE__ . '.missing'] as $file) {
+		$targets = [];
+		foreach (['MarkupPathTest.php', 'MarkupPathTest.missing'] as $file) {
 			$mpdf = new Mpdf();
-			$mpdf->WriteHTML('<a href="' . $file . '">x</a>');
+			$mpdf->WriteHTML('<a href="tests/Mpdf/' . $file . '">x</a>');
 			preg_match('~/URI \((.*?)\)~', $mpdf->Output('', 'S'), $m);
-
-			$this->assertStringStartsWith('http://site.example', $m[1]);
+			$targets[] = dirname($m[1]);
 		}
+
+		$this->assertSame('http://site.example/tests/Mpdf', $targets[0]);
+		$this->assertSame($targets[0], $targets[1]);
 	}
 
 	public function testOrigSrcAttributeFromMarkupIsIgnored()

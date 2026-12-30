@@ -25,7 +25,7 @@ class PdfStringEscapingTest extends \Yoast\PHPUnitPolyfills\TestCases\TestCase
 	{
 		$pdf = $this->render('<p>x</p><annotation content="x" opacity="0.5 /Injected 1" />');
 
-		$this->assertStringContainsString('/CA 0.5', $pdf);
+		$this->assertStringContainsString('/CA 0.500', $pdf);
 		$this->assertStringNotContainsString('/Injected', $pdf);
 	}
 
