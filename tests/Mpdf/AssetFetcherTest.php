@@ -59,7 +59,7 @@ class AssetFetcherTest extends \Yoast\PHPUnitPolyfills\TestCases\TestCase
 		$this->expectException(\Mpdf\Exception\AssetFetchingException::class);
 
 		$assetFetcher = new AssetFetcher($mpdf, new \Mpdf\File\LocalContentLoader(), \Mockery::mock(\Mpdf\Http\ClientInterface::class), new \Psr\Log\NullLogger());
-		$assetFetcher->fetchDataFromPath(':/phar://' . __FILE__ . '/test.txt', '');
+		$assetFetcher->fetchDataFromPath('./phar://' . __FILE__ . '/test.txt', '');
 	}
 
 	public function dataProviderStreamBlacklist()
