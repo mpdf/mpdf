@@ -13839,14 +13839,13 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 					// Extract attributes
 					$contents = [];
 					$contents1 = [];
-					$contents2 = [];
 					// Changed to allow style="background: url('bg.jpg')"
 					// Changed to improve performance; maximum length of \S (attribute) = 16
 					// Increase allowed attribute name to 32 - cutting off "toc-even-header-name" etc.
-					preg_match_all('/\\S{1,32}=["][^"]*["]/', $e, $contents1);
-					preg_match_all('/\\S{1,32}=[\'][^\']*[\']/i', $e, $contents2);
+					// A single pass, so that a quote inside a value quoted the other way cannot start an attribute
+					preg_match_all('/\\S{1,32}=(?:"[^"]*"|\'[^\']*\')/', $e, $contents1);
 
-					$contents = array_merge($contents1[0], $contents2[0]);
+					$contents = $contents1[0];
 					preg_match('/\\S+/', $e, $a2);
 					$tag = (isset($a2[0]) ? strtoupper($a2[0]) : '');
 					$attr = [];

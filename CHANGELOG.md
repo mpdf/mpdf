@@ -22,6 +22,7 @@ Bugfixes
 * Security: WMF object slots are found in linear time; WMF images without a window origin or extent are rejected
 * Security: the document language, annotation opacity and active form action URL are written to the PDF as escaped strings or numbers
 * Security: the `{DATE ...}` alias no longer matches formats containing parentheses or backslashes, which could unescape a PDF string
+* Security: tag attributes are extracted in a single pass, so a quote inside a value quoted the other way cannot start another attribute
 
 mPDF 8.3.x
 ===========================
