@@ -21520,7 +21520,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 							for ($cspi = 0; $cspi < $ccolsp; $cspi++) {
 
 								// already defined Top for adjacent cell below
-								if (isset($cells[($i + $crowsp)][$j + $cspi])) {
+								if (!empty($cells[($i + $crowsp)][$j + $cspi])) {
 									if ($this->packTableData) {
 										$adjc = $cells[($i + $crowsp)][$j + $cspi];
 										$celladj = $this->_unpackCellBorder($adjc['borderbin']);
@@ -21615,7 +21615,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 							for ($cspi = 0; $cspi < $crowsp; $cspi++) {
 
 								// already defined Left for adjacent cell to R
-								if (isset($cells[($i + $cspi)][$j + $ccolsp])) {
+								if (!empty($cells[($i + $cspi)][$j + $ccolsp])) {
 									if ($this->packTableData) {
 										$adjc = $cells[($i + $cspi)][$j + $ccolsp];
 										$celladj = $this->_unpackCellBorder($adjc['borderbin']);
@@ -21705,7 +21705,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 						$cbord['border_details']['mbw']['LT'] = max($cbord['border_details']['mbw']['LT'], $cbord['border_details']['T']['w']);
 						$cbord['border_details']['mbw']['LB'] = max($cbord['border_details']['mbw']['LB'], $cbord['border_details']['B']['w']);
 
-						if (($i + $crowsp) < $numrows && isset($cells[$i + $crowsp][$j])) { // Has Bottom adjoining cell
+						if (($i + $crowsp) < $numrows && !empty($cells[$i + $crowsp][$j])) { // Has Bottom adjoining cell
 
 							if ($this->packTableData) {
 								$adjc = $cells[$i + $crowsp][$j];
@@ -21739,7 +21739,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 							unset($celladj);
 						}
 
-						if (($j + $ccolsp) < $numcols && isset($cells[$i][$j + $ccolsp])) { // Has Right adjoining cell
+						if (($j + $ccolsp) < $numcols && !empty($cells[$i][$j + $ccolsp])) { // Has Right adjoining cell
 
 							if ($this->packTableData) {
 								$adjc = $cells[$i][$j + $ccolsp];
