@@ -319,6 +319,13 @@ class ColorConverter
 
 		if ($ncores > 3 && strpos($cores[3], '%') !== false) {
 			$cores[3] = (float) $cores[3];
+			if ($mode === 'rgba' || $mode === 'hsla') {
+				$cores[3] /= 100;
+			}
+		}
+
+		if ($ncores > 4 && strpos($cores[4], '%') !== false && ($mode === 'cmyka' || $mode === 'device-cmyka')) {
+			$cores[4] = (float) $cores[4] / 100;
 		}
 
 		return $cores;
