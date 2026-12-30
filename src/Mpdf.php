@@ -13826,7 +13826,11 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 						if (trim($path) != '' && !(stristr($e, "src=") !== false && substr($path, 0, 4) == 'var:') && substr($path, 0, 1) != '@') {
 							$path = htmlspecialchars_decode($path); // mPDF 5.7.4 URLs
 							$orig_srcpath = $path;
-							$this->GetFullPath($path);
+							if (strtolower($auxiliararray[1]) === 'href' && preg_match('/^a\s/i', $e)) {
+								$path = Path::relativeToAbsolutePath($path, $this->basepath, false);
+							} else {
+								$this->GetFullPath($path);
+							}
 							$regexp = '/ (href|src)="(.*?)"/i';
 							$e = preg_replace($regexp, ' \\1="' . $path . '"', $e);
 						}
@@ -13845,9 +13849,6 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 					preg_match('/\\S+/', $e, $a2);
 					$tag = (isset($a2[0]) ? strtoupper($a2[0]) : '');
 					$attr = [];
-					if ($orig_srcpath) {
-						$attr['ORIG_SRC'] = $orig_srcpath;
-					}
 					if (!empty($contents)) {
 						foreach ($contents as $v) {
 							// Changed to allow style="background: url('bg.jpg')"
@@ -13862,6 +13863,10 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 								}
 							}
 						}
+					}
+					unset($attr['ORIG_SRC']);
+					if ($orig_srcpath) {
+						$attr['ORIG_SRC'] = $orig_srcpath;
 					}
 					$this->tag->OpenTag($tag, $attr, $a, $i); // mPDF 6
 					/* -- CSS-POSITION -- */

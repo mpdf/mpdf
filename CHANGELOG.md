@@ -13,6 +13,7 @@ Bugfixes
 * Security: `Path::normalizeLocalFilePath()` no longer maps paths with `../` segments under the document root
 * Fixed `Path::relativeToAbsolutePath()` stripping any one-character leading directory instead of only `./`
 * Security: `@import` rules are only read inside `<style>` blocks, each stylesheet is parsed on its own and loaded once
+* Security: link targets are no longer tested against the file system and an `orig_src` attribute in the markup is ignored
 
 mPDF 8.3.x
 ===========================
