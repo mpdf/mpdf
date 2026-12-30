@@ -5860,9 +5860,7 @@ class Otl
 				$cOTLdata['GPOSinfo'] = $newPOSinfo;
 			}
 			if (isset($cOTLdata['char_data'])) {
-				for ($i = 0; $i < $nLeft; $i++) {
-					array_shift($cOTLdata['char_data']);
-				}
+				$cOTLdata['char_data'] = array_slice($cOTLdata['char_data'], $nLeft);
 			}
 		}
 	}
