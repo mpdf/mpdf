@@ -75,6 +75,11 @@ class TableOfContents
 	 */
 	protected $tocTocPaintBegun = false;
 
+	/**
+	 * @var int[] Number of pages added by each TOC, keyed by the page it was inserted before
+	 */
+	protected $insertedPages = [];
+
 	public function __construct(Mpdf $mpdf, SizeConverter $sizeConverter)
 	{
 		$this->mpdf = $mpdf;
@@ -83,6 +88,26 @@ class TableOfContents
 		$this->_toc = [];
 		$this->TOCmark = 0;
 		$this->m_TOC = [];
+	}
+
+	/**
+	 * Returns the number of pages each TOC will add, keyed by the page it is inserted before,
+	 * and the page number substitutions as they will be once the TOC pages are in place
+	 *
+	 * @return array{pages: int[], substitutions: array}
+	 */
+	public function getInsertedPages()
+	{
+		if (!$this->TOCmark && !count($this->m_TOC)) {
+			return ['pages' => [], 'substitutions' => $this->mpdf->PageNumSubstitutions];
+		}
+
+		$copier = new DeepCopy(true);
+		$tocClassClone = $copier->copy($this);
+		$tocClassClone->beginTocPaint();
+		$tocClassClone->insertTOC();
+
+		return ['pages' => $tocClassClone->insertedPages, 'substitutions' => $tocClassClone->mpdf->PageNumSubstitutions];
 	}
 
 	/**
@@ -558,6 +583,7 @@ class TableOfContents
 			}
 
 			// Now pages moved
+			$this->insertedPages[$toc_page - $added_toc_pages] = $n_toc;
 			$added_toc_pages += $n_toc;
 
 			$this->mpdf->MovePages($toc_page, $tocstart, $tocend);
