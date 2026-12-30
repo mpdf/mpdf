@@ -1128,7 +1128,7 @@ abstract class BlockTag extends Tag
 			$this->mpdf->listitem = [];
 		}
 
-		if (preg_match('/^H\d/', $tag) && !$this->mpdf->tableLevel && !$this->mpdf->writingToC) {
+		if ((preg_match('/^H\d/', $tag) || $tag === 'FIGCAPTION') && !$this->mpdf->tableLevel && !$this->mpdf->writingToC) {
 			if (isset($this->mpdf->h2toc[$tag]) || isset($this->mpdf->h2bookmarks[$tag])) {
 				$content = '';
 				if (count($this->mpdf->textbuffer) == 1) {
@@ -1141,10 +1141,20 @@ abstract class BlockTag extends Tag
 					}
 				}
 				/* -- TOC -- */
-				if (isset($this->mpdf->h2toc[$tag])) {
+				if (isset($this->mpdf->h2toc[$tag]) && ($tag !== 'FIGCAPTION' || trim($content) !== '')) {
+					$toc = $this->mpdf->h2toc[$tag];
+					if (!is_array($toc)) {
+						$toc = ['level' => $toc];
+					}
+					if (!empty($this->mpdf->blk[$this->mpdf->blklvl]['attr']['TOC-NAME'])) {
+						$toc['name'] = $this->mpdf->blk[$this->mpdf->blklvl]['attr']['TOC-NAME'];
+					}
 					$objattr = [];
 					$objattr['type'] = 'toc';
-					$objattr['toclevel'] = $this->mpdf->h2toc[$tag];
+					$objattr['toclevel'] = isset($toc['level']) ? $toc['level'] : 0;
+					if (!empty($toc['name'])) {
+						$objattr['toc_id'] = $toc['name'];
+					}
 					$objattr['CONTENT'] = htmlspecialchars($content);
 					$e = Mpdf::OBJECT_IDENTIFIER . "type=toc,objattr=" . serialize($objattr) . Mpdf::OBJECT_IDENTIFIER;
 					array_unshift($this->mpdf->textbuffer, [$e]);
