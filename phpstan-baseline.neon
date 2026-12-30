@@ -145,12 +145,6 @@ parameters:
 			path: src/Image/Bmp.php
 
 		-
-			message: '#^Variable \$str might not be defined\.$#'
-			identifier: variable.undefined
-			count: 12
-			path: src/Image/Bmp.php
-
-		-
 			message: '#^Variable \$bgColor in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.variable
 			count: 2

@@ -186,6 +186,7 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 	var $allow_html_optional_endtags;
 
 	var $img_dpi;
+	var $maxImagePixels;
 	var $whitelistStreamWrappers;
 
 	var $defaultheaderfontsize;

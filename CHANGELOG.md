@@ -16,6 +16,10 @@ Bugfixes
 * Security: link targets are no longer tested against the file system and an `orig_src` attribute in the markup is ignored
 * Security: SVG entity and `<use>` expansion stops when the image source would grow beyond 5 MB, preventing memory exhaustion
 * Security: `colspan` is limited to 1000, `rowspan` to 65534 and one cell to 100000 spanned cells, preventing memory exhaustion
+* Security: BMP images whose header dimensions exceed the pixel data are rejected
+* Security: new `maxImagePixels` configuration variable (default 36 megapixels) limits the images decoded with GD
+* Security: PNG `iCCP` profiles are decompressed up to 10 MB only
+* Security: WMF object slots are found in linear time; WMF images without a window origin or extent are rejected
 
 mPDF 8.3.x
 ===========================
