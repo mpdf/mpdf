@@ -142,21 +142,17 @@ class CssLoader
 	 */
 	public function resolveBackgroundUrls($cssStr, $basePath = null)
 	{
-		if (!preg_match_all('/(background[^;]*url\s*\(\s*[\'"]{0,1})([^)\'"]*)([\'"]{0,1}\s*\))/si', $cssStr, $cxtem)) {
-			return $cssStr;
-		}
-
 		$basePath = $basePath ?: $this->mpdf->basepath;
 
-		foreach ($cxtem[0] as $i => $value) {
-			$embedded = $cxtem[2][$i];
-			if (!preg_match('/^data:image/i', $embedded)) {
-				$newPath = Path::relativeToAbsolutePath($embedded, $basePath);
-				$cssStr = str_replace($cxtem[0][$i], ($cxtem[1][$i] . $newPath . $cxtem[3][$i]), $cssStr);
+		$resolved = preg_replace_callback('/(background[^;]*url\s*\(\s*[\'"]{0,1})([^)\'"]*)([\'"]{0,1}\s*\))/si', function ($m) use ($basePath) {
+			if (preg_match('/^data:image/i', $m[2])) {
+				return $m[0];
 			}
-		}
 
-		return $cssStr;
+			return $m[1] . Path::relativeToAbsolutePath($m[2], $basePath) . $m[3];
+		}, $cssStr);
+
+		return $resolved === null ? $cssStr : $resolved;
 	}
 
 	/**
@@ -171,16 +167,15 @@ class CssLoader
 	 */
 	public function processDataUriImages($cssStr)
 	{
-		preg_match_all("/(url\(data:image\/(jpeg|gif|png);base64,(.*?)\))/si", $cssStr, $idata);
-		if (count($idata[0]) === 0) {
-			return $cssStr;
-		}
+		$i = 0;
+		$cache = $this->cache;
 
-		foreach ($idata[0] as $i => $value) {
-			$file = $this->cache->write('_tempCSSidata' . random_int(1, 10000) . '_' . $i . '.' . $idata[2][$i], base64_decode($idata[3][$i]));
-			$cssStr = str_replace($idata[0][$i], 'url("' . $file . '")', $cssStr);
-		}
+		$processed = preg_replace_callback("/(url\(data:image\/(jpeg|gif|png);base64,(.*?)\))/si", function ($m) use ($cache, &$i) {
+			$file = $cache->write('_tempCSSidata' . random_int(1, 10000) . '_' . $i++ . '.' . $m[2], base64_decode($m[3]));
 
-		return $cssStr;
+			return 'url("' . $file . '")';
+		}, $cssStr);
+
+		return $processed === null ? $cssStr : $processed;
 	}
 }

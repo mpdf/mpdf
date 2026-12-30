@@ -31,17 +31,12 @@ class CommentParser
 	 */
 	public function removeCommentsFromStyleBlocks($html)
 	{
-		preg_match_all('/<style.*?>(.*?)<\/style>/si', $html, $m);
-		if (count($m[1]) === 0) {
-			return $html;
-		}
+		$cleaned = preg_replace_callback('/(<style.*?>)(.*?)(<\/style>)/si', function ($m) {
+			$sub = str_replace(['<!--', '-->'], ' ', $m[2]);
 
-		foreach ($m[1] as $style) {
-			$sub = str_replace(['<!--', '-->'], ' ', $style);
-			$sub = '>' . preg_replace('|/\*.*?\*/|s', ' ', $sub) . '</style>';
-			$html = str_replace('>' . $style . '</style>', $sub, $html);
-		}
+			return $m[1] . preg_replace('|/\*.*?\*/|s', ' ', $sub) . $m[3];
+		}, $html);
 
-		return $html;
+		return $cleaned === null ? $html : $cleaned;
 	}
 }
