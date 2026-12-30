@@ -1,6 +1,23 @@
 mPDF 8.4.x
 ===========================
 
+Changes affecting output
+------------------------
+* `whitelistStreamWrappers` is an allow list checked against the resolved asset path: every URL scheme not listed is rejected, not only those with a registered PHP stream wrapper. Custom or less common schemes (`ftp`, `s3`, ...) have to be added to the list
+* Local files are only loaded when `file` is in `whitelistStreamWrappers` (it is by default); `data:` URLs used as an asset path need `data`, base64 `data:image/...` image sources are not affected
+* Remote assets resolved from a relative path and a remote base path are fetched with the HTTP client instead of `fopen()`, so the cURL settings apply and `allow_url_fopen` is not used
+* `@import` is only recognised inside `<style>` (including `HTMLParserMode::HEADER_CSS`) and in imported stylesheets, not anywhere in the HTML
+* Every stylesheet is parsed on its own and loaded once: a rule cannot span two files and a stylesheet referenced repeatedly is applied at its first position only
+* Images which need GD decoding and have more pixels than the new `maxImagePixels` (36 megapixels by default) are not loaded
+* `<use>` references and entities in SVG images are not expanded beyond 5 MB of image source
+* `colspan` is limited to 1000, `rowspan` to 65534 and a single cell to 100000 spanned cells
+* `Path::relativeToAbsolutePath()` strips only a leading `./`, no longer any one-character leading directory (`a/b.png` stays `a/b.png`)
+* Link targets which exist as a local file are resolved against the base path like any other link
+* An `orig_src` attribute in the markup is ignored
+* `{DATE ...}` aliases with parentheses, braces or backslashes in the format are not replaced
+* BMP images with header dimensions larger than their data and WMF images without a window origin or extent are rejected
+* The character sequence `»¤¬` in text set in a core font is replaced with a space
+
 New features
 ------------
 * Reduce PDF size by writing identical background gradients only once (e.g. gradients on table rows and cells)
