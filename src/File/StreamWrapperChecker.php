@@ -21,21 +21,13 @@ final class StreamWrapperChecker
 	 */
 	public function hasBlacklistedStreamWrapper($filename)
 	{
-		if (strpos($filename, '://') > 0) {
-			$wrappers = stream_get_wrappers();
-			$whitelistStreamWrappers = $this->getWhitelistedStreamWrappers();
-			foreach ($wrappers as $wrapper) {
-				if (in_array($wrapper, $whitelistStreamWrappers)) {
-					continue;
-				}
+		$filename = str_replace('\\', '/', (string) $filename);
 
-				if (stripos($filename, $wrapper . '://') === 0) {
-					return true;
-				}
-			}
+		if (!preg_match('@^\s*(data(?=:)|[a-z][a-z0-9+.\-]+(?=://))@i', $filename, $m)) {
+			return false;
 		}
 
-		return false;
+		return !in_array(strtolower($m[1]), array_map('strtolower', $this->getWhitelistedStreamWrappers()), true);
 	}
 
 	public function getWhitelistedStreamWrappers()
