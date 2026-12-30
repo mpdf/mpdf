@@ -55,6 +55,7 @@ New features
 
 Bugfixes
 --------
+* Fixed text after a table with `overflow: hidden` using the font from before the table (#1631)
 * Fixed the body background covering block backgrounds on the last page when inserting a table of contents (#2159)
 * Fix `TypeError` in `transformRotate` for non-numeric CSS transform values (#2056)
 * Fix `TypeError` with non-numeric `rotate` values like `none` or `90deg` on tables (@derrabus, #2178)
