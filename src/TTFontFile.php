@@ -1357,6 +1357,7 @@ class TTFontFile
 		$GSUB_offset = 0;
 		$GPOS_offset = 0;
 		$GSUB_length = 0;
+		$GPOS_length = 0;
 
 		$s = '';
 
@@ -1368,7 +1369,8 @@ class TTFontFile
 
 		if (isset($this->tables['GPOS'])) {
 			$GPOS_offset = $this->seek_table('GPOS');
-			$s .= $this->get_chunk($GPOS_offset, $this->tables['GPOS']['length']);
+			$GPOS_length = $this->tables['GPOS']['length'];
+			$s .= $this->get_chunk($GPOS_offset, $GPOS_length);
 		}
 
 		if ($s) {
@@ -1379,6 +1381,7 @@ class TTFontFile
 			'GSUB_offset' => $GSUB_offset,
 			'GPOS_offset' => $GPOS_offset,
 			'GSUB_length' => $GSUB_length,
+			'GPOS_length' => $GPOS_length,
 			'GlyphClassBases' => $this->GlyphClassBases,
 			'GlyphClassMarks' => $this->GlyphClassMarks,
 			'GlyphClassLigatures' => $this->GlyphClassLigatures,
