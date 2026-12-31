@@ -229,12 +229,6 @@ parameters:
 			path: src/Image/Svg.php
 
 		-
-			message: '#^Variable \$inners might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: src/Image/Svg.php
-
-		-
 			message: '#^Variable \$path_style might not be defined\.$#'
 			identifier: variable.undefined
 			count: 1
