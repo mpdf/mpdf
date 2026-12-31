@@ -486,6 +486,17 @@ abstract class BlockTag extends Tag
 			$currblk['array_i'] = $ihtml; // mPDF 6
 			$this->mpdf->kt_y00 = $this->mpdf->y;
 			$this->mpdf->kt_p00 = $this->mpdf->page;
+			if ($this->mpdf->page_box['using']) {
+				// _beginpage() selects the next @page rules even while measuring the block.
+				foreach ([
+					'bodyBackgroundColor', 'bodyBackgroundGradient', 'bodyBackgroundImage', 'pageBackgrounds',
+					'HTMLFooter', 'HTMLFooterE', 'margin_footer',
+					// Footer() also resolves the first page header and draws printer marks.
+					'HTMLHeader', 'margin_header', 'show_marks',
+				] as $property) {
+					$currblk['pageStyle'][$property] = $this->mpdf->$property;
+				}
+			}
 			$this->mpdf->keep_block_together = 1;
 		}
 		if ($lastbottommargin && !empty($properties['MARGIN-TOP']) && empty($properties['FLOAT'])) {
@@ -1394,6 +1405,11 @@ abstract class BlockTag extends Tag
 					}
 				}
 				$this->mpdf->page = $this->mpdf->kt_p00;
+				if (isset($this->mpdf->blk[$this->mpdf->blklvl]['pageStyle'])) {
+					foreach ($this->mpdf->blk[$this->mpdf->blklvl]['pageStyle'] as $property => $value) {
+						$this->mpdf->$property = $value;
+					}
+				}
 			}
 			$this->mpdf->keep_block_together = 0;
 			$this->mpdf->pageoutput[$this->mpdf->page] = [];

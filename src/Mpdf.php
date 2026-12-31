@@ -3144,8 +3144,11 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 
 		$this->EndLayer();
 
+		// A measured block will be replayed. Finish its starting page only on the real break.
+		$measuring = $this->keep_block_together && $this->page_box['using'];
+
 		// BODY Backgrounds
-		if ($this->page > 0) {
+		if ($this->page > 0 && !$measuring) {
 			$s = '';
 			$s .= $this->PrintBodyBackgrounds();
 
@@ -3183,7 +3186,9 @@ class Mpdf implements \Psr\Log\LoggerAwareInterface
 			$this->Reset();
 			$this->pageoutput[$this->page] = [];
 
-			$this->Footer();
+			if (!$measuring) {
+				$this->Footer();
+			}
 			// Close page
 			$this->_endpage();
 		}
