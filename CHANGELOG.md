@@ -80,6 +80,7 @@ Bugfixes
 * Security: the internal object marker can no longer be forged from text set in a core font or from `<tts>`, `<ttz>` and `<tta>` content
 * Security: stream wrappers are checked again after path resolution, closing a `phar://` blacklist bypass
 
+* Keep the alpha channel of PNG images when generating PDF/A-2 or PDF/A-3; only PDF/A-1 prohibits transparency, formerly transparent pixels rendered black (#1625)
 mPDF 8.2.x
 ===========================
 
