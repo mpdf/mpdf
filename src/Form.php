@@ -1567,7 +1567,7 @@ class Form
 			}
 			// To submit a value, needs to be in /AP dictionary, AND this object must contain a /Fields entry
 			// listing all fields to output
-			$this->writer->write('/AA << /D << /S /SubmitForm /F (' . $form['URL'] . ') /Flags ' . $flag . ' >> >>');
+			$this->writer->write('/AA << /D << /S /SubmitForm /F ' . $this->writer->string($form['URL']) . ' /Flags ' . $flag . ' >> >>');
 			$form['FF'][] = 17;
 			$this->writer->write('/Ff ' . $this->_setflag($form['FF']));
 		}
