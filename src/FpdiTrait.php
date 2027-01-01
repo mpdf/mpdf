@@ -266,18 +266,15 @@ trait FpdiTrait
 	 */
 	public function writePdfType(PdfType $value)
 	{
-		if (!$this->encrypted) {
-			if ($value instanceof PdfIndirectObject) {
-				/**
-				 * @var $value PdfIndirectObject
-				 */
-				$n = $this->objectMap[$this->currentReaderId][$value->objectNumber];
-				$this->writer->object($n);
-				$this->writePdfType($value->value);
-				$this->_put('endobj');
-				return;
-			}
+		if ($value instanceof PdfIndirectObject) {
+			$this->writer->object($this->objectMap[$this->currentReaderId][$value->objectNumber]);
+			$this->writePdfType($value->value);
+			// FPDI already terminates some values with a line break, depending on its version.
+			$this->_put($this->buffer->endsWithNewLine() ? 'endobj' : "\nendobj");
+			return;
+		}
 
+		if (!$this->encrypted) {
 			$this->fpdiWritePdfType($value);
 			return;
 		}
@@ -299,20 +296,6 @@ trait FpdiTrait
 			$dictionary = $value->value;
 			$dictionary->value['Length'] = PdfNumeric::create(\strlen($stream));
 			$value = PdfStream::create($dictionary, $stream);
-
-		} elseif ($value instanceof PdfIndirectObject) {
-			/**
-			 * @var $value PdfIndirectObject
-			 */
-			$this->currentObjectNumber = $this->objectMap[$this->currentReaderId][$value->objectNumber];
-			/**
-			 * @var $value PdfIndirectObject
-			 */
-			$n = $this->objectMap[$this->currentReaderId][$value->objectNumber];
-			$this->writer->object($n);
-			$this->writePdfType($value->value);
-			$this->_put('endobj');
-			return;
 		}
 
 		$this->fpdiWritePdfType($value);
