@@ -44,6 +44,11 @@ class Buffer
 		return $this->length;
 	}
 
+	public function endsWithNewLine()
+	{
+		return $this->length > 0 && substr(end($this->contents), -1) === "\n";
+	}
+
 	public function writeToFile($handle)
 	{
 		foreach ($this->contents as $content) {
