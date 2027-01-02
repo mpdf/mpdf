@@ -55,7 +55,7 @@ class DecToHebrew
 						$s .= UtfString::code2utf($additive_glyphs[$t]);
 					}
 				}
-				$i -= ($ct * $n);
+				$i -= $ct;
 			}
 			if ($i === .0 || $i === 0) {
 				return $s;
