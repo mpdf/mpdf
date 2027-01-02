@@ -41,6 +41,7 @@ Bugfixes
 * Security: the `{DATE ...}` alias no longer matches formats containing parentheses or backslashes, which could unescape a PDF string
 * Security: tag attributes are extracted in a single pass, so a quote inside a value quoted the other way cannot start another attribute
 * Security: style block comments and stylesheet URLs are processed in a single pass instead of once per match; the size parser regex no longer backtracks
+* Fixed `http:`, `https:`, `ftp:`, `ftps:`, `mailto:`, `tel:` and `sms:` links without a dot, such as `tel:0123456789` or `http://localhost`, being turned into internal links (#2115)
 
 mPDF 8.3.x
 ===========================
