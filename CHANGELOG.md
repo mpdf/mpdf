@@ -25,6 +25,7 @@ New features
 Bugfixes
 --------
 * Fixed `Invalid color input` exception when painting table borders with `inset`, `outset`, `groove`, or `ridge` styles and a `transparent` or unrecognised colour (#1357)
+* Fixed Hebrew numbers from 800 to 999 being printed as digits in lists and page numbers
 * Security: `whitelistStreamWrappers` is enforced as an allow list on the resolved path: any other URL scheme is rejected (`gopher://`, `dict://`, backslash and one-slash forms included) and local paths require `file`
 * Security: remote assets are always fetched through the HTTP client, never with `fopen()`; cURL is restricted to HTTP and HTTPS
 * Security: `Path::normalizeLocalFilePath()` no longer maps paths with `../` segments under the document root

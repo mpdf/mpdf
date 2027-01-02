@@ -40,6 +40,12 @@ class DecToHebrewTest extends \Yoast\PHPUnitPolyfills\TestCases\TestCase
 			[569, 'טסקת'],
 			[666, 'וסרת'],
 			[666, 'וסרת', true],
+			[800, 'תת'],
+			[815, 'תתטו', false],
+			[916, 'זטקתת'],
+			[999, 'טצקתת'],
+			[999, 'תתקצט', false],
+			[1000, 1000],
 			[8456, 8456],
 			[11248, 11248],
 		];
